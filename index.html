@@ -1,724 +1,834 @@
+Voici le code complet du fichier :
+
+```html
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Simulateur Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paiement sécurisé</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #f5f5f5;
+      --card: #ffffff;
+      --text: #121212;
+      --text-muted: #6b7280;
+      --green: #10a05c;
+      --green-light: #9fe870;
+      --green-bg: rgba(16, 160, 92, 0.1);
+      --border: #e5e7eb;
+      --warning-bg: #fffbeb;
+      --warning-border: #fde68a;
+      --error: #dc2626;
+      --radius: 16px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.06);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: #0a0a0a;
-      color: #fff;
+      background: var(--bg);
+      color: var(--text);
       min-height: 100vh;
-      -webkit-font-smoothing: antialiased;
-    }
-    .hint {
-      text-align: center;
-      padding: 12px 16px 8px;
-      font-size: 0.72rem;
-      color: #555;
-    }
-    .hint span {
-      background: #161616;
-      padding: 5px 12px;
-      border-radius: 20px;
-    }
-    .phone {
-      max-width: 390px;
-      margin: 0 auto 20px;
-      background: #000;
-      border-radius: 32px;
-      overflow: hidden;
-      border: 1px solid #222;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
-    }
-    .status-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 22px 4px;
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
-    .status-right {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 14px 8px;
-    }
-    .avatar {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: #a855f7;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      cursor: pointer;
-      border: 2px solid transparent;
-    }
-    .avatar:hover { border-color: #c084fc; }
-    .avatar svg { width: 18px; height: 18px; fill: white; }
-    .badge {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      background: #7c3aed;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.65rem;
-      font-weight: 800;
-      color: #fff;
-      flex-shrink: 0;
-      cursor: text;
-      outline: none;
-      border: 2px solid transparent;
-    }
-    .badge:focus, .badge:hover { border-color: #a78bfa; }
-    .page-name {
-      flex: 1;
-      font-size: 0.9rem;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      cursor: text;
-      outline: none;
-      padding: 3px 4px;
-      border-radius: 5px;
-      border: 1px solid transparent;
-    }
-    .page-name:focus, .page-name:hover {
-      background: #1a1a1a;
-      border-color: #333;
-    }
-    .bell-wrap {
-      position: relative;
-      padding: 4px;
-      flex-shrink: 0;
-    }
-    .bell { width: 22px; height: 22px; opacity: 0.85; }
-    .notif {
-      position: absolute;
-      top: -1px;
-      right: -3px;
-      min-width: 17px;
-      height: 17px;
-      background: #ef4444;
-      color: #fff;
-      font-size: 0.62rem;
-      font-weight: 700;
-      border-radius: 999px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0 3px;
-      border: 2px solid #000;
-      cursor: text;
-      outline: none;
-    }
-    .notif.hidden { display: none; }
-    .stats {
-      display: flex;
-      gap: 6px;
-      padding: 6px 12px 14px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .stats::-webkit-scrollbar { display: none; }
-    .pill {
-      background: #1c1c1e;
-      border-radius: 12px;
-      padding: 8px 12px;
-      flex-shrink: 0;
-    }
-    .pill.active {
-      background: #2c2c2e;
-      border: 1px solid #3a3a3c;
-    }
-    .pill-label {
-      font-size: 0.68rem;
-      color: #8e8e93;
-      margin-bottom: 1px;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .live-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #22c55e;
-      box-shadow: 0 0 0 2px rgba(34,197,94,0.25);
-      animation: pulse 1.6s infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.35; }
-    }
-    .pill-value {
-      font-size: 1.05rem;
-      font-weight: 700;
-      letter-spacing: -0.3px;
-      cursor: text;
-      outline: none;
-      border-radius: 3px;
-      padding: 0 2px;
-      border: 1px solid transparent;
-      display: inline;
-    }
-    .pill-value:hover, .pill-value:focus {
-      background: #2a2a2c;
-      border-color: #3b82f6;
-    }
-    .trend {
-      font-size: 0.7rem;
-      color: #8e8e93;
-      margin-left: 1px;
-    }
-    .chart-wrap {
-      padding: 4px 10px 6px;
-      position: relative;
-    }
-    .y-labels {
-      position: absolute;
-      left: 12px;
-      top: 8px;
-      bottom: 28px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      font-size: 0.65rem;
-      color: #444;
-      pointer-events: none;
-      z-index: 1;
+      align-items: center;
+      padding: 24px 16px 48px;
+      line-height: 1.5;
     }
-    .chart-box {
-      height: 170px;
+
+    /* Header */
+    .header {
       width: 100%;
-      position: relative;
-    }
-    canvas { width: 100% !important; height: 100% !important; }
-    .x-labels {
+      max-width: 480px;
       display: flex;
       justify-content: space-between;
-      padding: 4px 4px 0;
-      font-size: 0.65rem;
-      color: #666;
+      align-items: center;
+      margin-bottom: 28px;
     }
-    .actions {
-      display: flex;
-      gap: 8px;
-      padding: 8px 16px 16px;
-      justify-content: center;
-    }
-    .act-btn {
-      background: #1c1c1e;
-      border: 1px solid transparent;
-      color: #e5e5ea;
-      font-size: 0.78rem;
-      font-weight: 500;
-      padding: 9px 14px;
-      border-radius: 18px;
+
+    .logo {
       display: flex;
       align-items: center;
-      gap: 5px;
-      font-family: inherit;
-      cursor: pointer;
-      outline: none;
-    }
-    .act-btn:hover, .act-btn:focus {
-      border-color: #3b82f6;
-      background: #252528;
-    }
-    .bottom {
-      background: #f5f5f7;
-      border-radius: 20px 20px 0 0;
-      padding: 18px 16px 0;
-      color: #1c1c1e;
-      min-height: 260px;
-    }
-    .greet {
-      font-size: 1.1rem;
+      gap: 10px;
       font-weight: 700;
-      margin-bottom: 14px;
-      cursor: text;
-      outline: none;
-      padding: 2px 4px;
-      border-radius: 5px;
-      border: 1px solid transparent;
-      color: #1c1c1e;
+      font-size: 1.25rem;
     }
-    .greet:hover, .greet:focus {
-      background: #ebebed;
-      border-color: #ccc;
+
+    .logo-badge {
+      width: 36px;
+      height: 36px;
+      background: #0a1a00;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--green-light);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
     }
-    .card {
-      background: #fff;
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 12px;
+
+    .country-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px 6px 8px;
+      font-size: 0.875rem;
+      font-weight: 500;
       box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
-    .card h3 {
-      font-size: 0.95rem;
+
+    .flag {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.08);
+    }
+
+    .flag svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Main card */
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px 24px;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 1.35rem;
       font-weight: 700;
       margin-bottom: 6px;
-      color: #1c1c1e;
     }
-    .card p {
-      font-size: 0.82rem;
-      color: #6b7280;
-      line-height: 1.45;
-      margin-bottom: 10px;
+
+    .card-sub {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 24px;
     }
-    .card-img {
-      width: 100%;
-      height: 90px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #a7f3d0, #34d399, #10b981);
-      display: flex;
-      align-items: flex-end;
-      justify-content: flex-end;
-      overflow: hidden;
+
+    /* Amount box */
+    .amount-box {
+      background: #f8faf8;
+      border: 1px solid #e2e8e2;
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 24px;
+      text-align: center;
     }
-    .card-btn {
-      display: inline-block;
-      background: #fff;
-      border: 1px solid #e5e7eb;
-      border-radius: 20px;
-      padding: 7px 14px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: #1c1c1e;
-      margin-top: 8px;
-      font-family: inherit;
+
+    .amount-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
     }
-    .nav {
-      display: flex;
-      justify-content: space-around;
+
+    .amount-value {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .amount-detail {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .fees {
+      display: inline-flex;
       align-items: center;
-      padding: 10px 8px 22px;
-      background: #f5f5f7;
+      gap: 4px;
+      background: var(--green-bg);
+      color: var(--green);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-top: 10px;
     }
-    .nav-item {
+
+    /* Form */
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: #374151;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fafafa;
+      transition: border-color 0.15s, background 0.15s;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--green);
+      background: white;
+    }
+
+    input::placeholder {
+      color: #9ca3af;
+    }
+
+    /* Network detection */
+    .network-box {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .network-box.visible {
+      display: flex;
+    }
+
+    .network-icon {
       width: 40px;
       height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.75rem;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .network-info {
+      flex: 1;
+    }
+
+    .network-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .network-country {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Button */
+    .btn {
+      width: 100%;
+      padding: 15px;
+      background: #0a1a00;
+      color: white;
+      border: none;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      opacity: 0.92;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Security note */
+    .security {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 18px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .security svg {
+      width: 14px;
+      height: 14px;
+      stroke: var(--green);
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 32px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+
+    /* Popup / Modal */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s, visibility 0.2s;
+      padding: 20px;
+    }
+
+    .overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      background: white;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 360px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      transform: translateY(12px);
+      transition: transform 0.25s ease;
+    }
+
+    .overlay.active .modal {
+      transform: translateY(0);
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 3px solid #e5e7eb;
+      border-top-color: var(--green);
+      border-radius: 50%;
+      margin: 0 auto 20px;
+      animation: spin 0.8s linear infinite;
+    }
+
+    .error-icon {
+      width: 56px;
+      height: 56px;
+      background: #fef2f2;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #9ca3af;
+      margin: 0 auto 18px;
+      font-size: 1.6rem;
     }
-    .nav-item.active {
-      background: #e5e7eb;
-      color: #1c1c1e;
-    }
-    .nav-item svg { width: 20px; height: 20px; }
-    .color-pop {
-      position: fixed;
-      background: #1c1c1e;
-      border: 1px solid #333;
-      border-radius: 14px;
-      padding: 12px;
-      display: none;
-      z-index: 100;
-      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
-    }
-    .color-pop.show { display: block; }
-    .color-pop p {
-      font-size: 0.7rem;
-      color: #888;
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 700;
       margin-bottom: 8px;
     }
-    .colors {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
+
+    .modal-text {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 24px;
     }
-    .color-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: 2px solid transparent;
-      cursor: pointer;
-    }
-    .color-btn:hover, .color-btn.selected {
-      border-color: #fff;
-      transform: scale(1.1);
-    }
-    .quick {
-      max-width: 390px;
-      margin: 0 auto 40px;
-      padding: 0 8px;
-    }
-    .quick-inner {
-      background: #121212;
-      border: 1px solid #222;
-      border-radius: 14px;
-      padding: 12px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
-    .quick-inner label {
-      font-size: 0.68rem;
-      color: #666;
-      font-weight: 600;
-      display: block;
-      margin-bottom: 3px;
-    }
-    .quick-inner select {
-      background: #1c1c1e;
-      border: 1px solid #333;
-      color: #fff;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.78rem;
-      font-family: inherit;
-      outline: none;
-    }
-    .btn-curve {
-      background: #3b82f6;
-      color: #fff;
+
+    .modal-btn {
+      width: 100%;
+      padding: 13px;
+      background: #0a1a00;
+      color: white;
       border: none;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 0.78rem;
+      border-radius: 12px;
+      font-size: 0.95rem;
       font-weight: 600;
       font-family: inherit;
       cursor: pointer;
-      margin-left: auto;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive */
+    @media (max-width: 420px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      .amount-value {
+        font-size: 1.7rem;
+      }
     }
   </style>
 </head>
 <body>
 
-  <div class="hint"><span>Clique sur les chiffres / textes pour modifier · Clique sur le cercle pour changer la couleur</span></div>
-
-  <div class="phone">
-    <div class="status-bar">
-      <span id="clock">05:53</span>
-      <div class="status-right">
-        <svg width="16" height="12" viewBox="0 0 16 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="0.5"/><rect x="4.5" y="5" width="3" height="7" rx="0.5"/><rect x="9" y="2" width="3" height="10" rx="0.5"/><rect x="13.5" y="0" width="2.5" height="12" rx="0.5" opacity="0.3"/></svg>
-        <svg width="15" height="12" viewBox="0 0 15 12" fill="#fff"><path d="M7.5 2.5c2.2 0 4.2 0.9 5.6 2.3l-1.1 1.1C10.9 4.8 9.3 4.1 7.5 4.1S4.1 4.8 3 5.9L1.9 4.8C3.3 3.4 5.3 2.5 7.5 2.5zM7.5 0C10.5 0 13.2 1.2 15 3.2l-1.2 1.2C12.3 2.7 10 1.7 7.5 1.7S2.7 2.7 1.2 4.4L0 3.2C1.8 1.2 4.5 0 7.5 0zM7.5 5c1.4 0 2.6 0.6 3.5 1.5L7.5 10 4 6.5C4.9 5.6 6.1 5 7.5 5z"/></svg>
-        <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0" y="1" width="21" height="10" rx="2" stroke="#fff" stroke-width="1" fill="none"/><rect x="1.5" y="2.5" width="14" height="7" rx="1" fill="#fff"/><rect x="22" y="3.5" width="2" height="5" rx="0.5" fill="#fff" opacity="0.5"/></svg>
-      </div>
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">
+      <div class="logo-badge">PAY</div>
+      <span>ShopPay</span>
     </div>
-
-    <div class="header">
-      <div class="avatar" id="avatar" title="Changer la couleur">
-        <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
-      </div>
-      <div class="badge" id="badge" contenteditable="true" spellcheck="false">LW</div>
-      <div class="page-name" id="pageName" contenteditable="true" spellcheck="false">LUMINEUX Red Light Therapy W...</div>
-      <div class="bell-wrap">
-        <svg class="bell" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="2">
-          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+    <div class="country-pill" id="countryPill">
+      <div class="flag" id="flagContainer">
+        <!-- SVG flag injected by JS -->
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="12" fill="#94a3b8"/>
         </svg>
-        <div class="notif" id="notif" contenteditable="true" spellcheck="false">3</div>
       </div>
-    </div>
-
-    <div class="stats">
-      <div class="pill">
-        <div class="pill-label"><span class="live-dot"></span> En direct</div>
-        <span class="pill-value" id="statLive" contenteditable="true" spellcheck="false">0</span>
-      </div>
-      <div class="pill active">
-        <div class="pill-label">Visites</div>
-        <span class="pill-value" id="statVisits" contenteditable="true" spellcheck="false">2 987</span>
-      </div>
-      <div class="pill">
-        <div class="pill-label">Ventes totales</div>
-        <span class="pill-value" id="statSales" contenteditable="true" spellcheck="false">2 604</span>
-        <span class="pill-value" id="statCurrency" contenteditable="true" spellcheck="false">$</span>
-        <span class="trend">↗</span>
-      </div>
-      <div class="pill">
-        <div class="pill-label">Commandes</div>
-        <span class="pill-value" id="statOrders" contenteditable="true" spellcheck="false">17</span>
-        <span class="trend">↗</span>
-      </div>
-    </div>
-
-    <div class="chart-wrap">
-      <div class="y-labels" id="yLabels">
-        <span>1 000</span>
-        <span>500</span>
-        <span>0</span>
-      </div>
-      <div class="chart-box">
-        <canvas id="chart"></canvas>
-      </div>
-      <div class="x-labels" id="xLabels">
-        <span>30 sept.</span><span>20 oct.</span><span>9 nov.</span><span>29 nov.</span><span>19 déc.</span>
-      </div>
-    </div>
-
-    <div class="actions">
-      <button class="act-btn" id="periodBtn">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-        <span id="periodLabel">90 jours</span>
-      </button>
-      <button class="act-btn">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
-        Afficher le rapport
-      </button>
-    </div>
-
-    <div class="bottom">
-      <div class="greet" id="greet" contenteditable="true" spellcheck="false">Bonjour ! Voici votre activité</div>
-      <div class="card">
-        <h3>Générer du trafic avec les médias sociaux</h3>
-        <p>Attirez, convertissez et fidélisez des clients grâce à Instagram, TikTok et Facebook.</p>
-        <div class="card-img"></div>
-        <button class="card-btn">Voir comment</button>
-      </div>
-      <div class="card" style="margin-bottom:0">
-        <h3>Augmenter la visibilité et la conversion avec des applications</h3>
-      </div>
-      <div class="nav">
-        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></div>
-        <div class="nav-item active"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></div>
-        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></div>
-        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></div>
-        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></div>
-        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
-      </div>
+      <span id="countryName">Détection...</span>
     </div>
   </div>
 
-  <div class="color-pop" id="colorPop">
-    <p>Couleur du logo</p>
-    <div class="colors" id="colorList"></div>
+  <!-- Main Card -->
+  <div class="card">
+    <h1 class="card-title">Finaliser le paiement</h1>
+    <p class="card-sub">Renseignez vos informations pour procéder au règlement sécurisé.</p>
+
+    <!-- Amount -->
+    <div class="amount-box">
+      <div class="amount-label">Montant à payer</div>
+      <div class="amount-value" id="displayAmount">—</div>
+      <div class="amount-detail" id="amountDetail">Base 150 USD + 5 % de frais</div>
+      <div class="fees">✓ Frais de transaction inclus (5 %)</div>
+    </div>
+
+    <!-- Form -->
+    <form id="payForm" autocomplete="on">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="firstName">Prénom</label>
+          <input type="text" id="firstName" name="firstName" placeholder="Jean" required />
+        </div>
+        <div class="form-group">
+          <label for="lastName">Nom</label>
+          <input type="text" id="lastName" name="lastName" placeholder="Dupont" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Adresse e-mail</label>
+        <input type="email" id="email" name="email" placeholder="jean@email.com" required />
+      </div>
+
+      <div class="form-group">
+        <label for="phone">Numéro de paiement (Mobile Money)</label>
+        <input type="tel" id="phone" name="phone" placeholder="Ex: 07 00 00 00 00" required />
+        
+        <div class="network-box" id="networkBox">
+          <div class="network-icon" id="networkIcon">OM</div>
+          <div class="network-info">
+            <div class="network-name" id="networkName">Orange Money</div>
+            <div class="network-country" id="networkCountry">Côte d'Ivoire</div>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn" id="submitBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        Payer maintenant
+      </button>
+    </form>
+
+    <div class="security">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+      </svg>
+      Paiement 100 % sécurisé · Chiffrement SSL
+    </div>
   </div>
 
-  <div class="quick">
-    <div class="quick-inner">
-      <div>
-        <label>Style courbe</label>
-        <select id="curveStyle">
-          <option value="spike">Pics récents (viral)</option>
-          <option value="growth">Croissance</option>
-          <option value="stable">Stable</option>
-          <option value="decline">Déclin + reprise</option>
-          <option value="burst">Explosion puis calme</option>
-          <option value="random">Aléatoire</option>
-        </select>
+  <div class="footer">
+    © 2026 ShopPay Bridge · Tous droits réservés
+  </div>
+
+  <!-- Overlay / Modal -->
+  <div class="overlay" id="overlay">
+    <div class="modal" id="modal">
+      <!-- Loading state -->
+      <div id="loadingState">
+        <div class="spinner"></div>
+        <div class="modal-title">Traitement en cours...</div>
+        <div class="modal-text">Veuillez patienter pendant que nous validons votre paiement.</div>
       </div>
-      <div>
-        <label>Période</label>
-        <select id="periodSelect">
-          <option value="1">Aujourd'hui</option>
-          <option value="2">Hier</option>
-          <option value="7">7 jours</option>
-          <option value="28">28 jours</option>
-          <option value="90" selected>90 jours</option>
-          <option value="180">180 jours</option>
-          <option value="365">1 an</option>
-        </select>
+
+      <!-- Error state (hidden initially) -->
+      <div id="errorState" style="display:none;">
+        <div class="error-icon">⚠️</div>
+        <div class="modal-title">Erreur de paiement</div>
+        <div class="modal-text">Une erreur est survenue. Veuillez réessayer plus tard.</div>
+        <button class="modal-btn" id="closeModal">Fermer</button>
       </div>
-      <button class="btn-curve" onclick="regenerateCurve()">Nouvelle courbe</button>
     </div>
   </div>
 
   <script>
-    let chartData = [], seed = Date.now(), currentPeriod = 90, avatarColor = "#a855f7";
-    const COLORS = ["#a855f7","#7c3aed","#6366f1","#3b82f6","#0ea5e9","#14b8a6","#22c55e","#84cc16","#eab308","#f97316","#ef4444","#ec4899","#f43f5e","#8b5cf6","#06b6d4"];
+    // ========== CONFIG ==========
+    const BASE_USD = 150;
+    const FEE_PERCENT = 5;
 
-    function updateClock() {
-      const n = new Date();
-      document.getElementById("clock").textContent = String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
+    // Taux approximatifs (USD → devise locale) – mis à jour manuellement pour la démo
+    const RATES = {
+      XOF: 605,   // FCFA UEMOA
+      XAF: 605,   // FCFA CEMAC
+      CDF: 2850,  // Franc congolais
+      GNF: 8600,  // Franc guinéen
+      MAD: 10.1,  // Dirham marocain
+      DZD: 134,   // Dinar algérien
+      TND: 3.15,  // Dinar tunisien
+      NGN: 1600,  // Naira
+      GHS: 15.5,  // Cedi
+      KES: 129,   // Shilling kenyan
+      UGX: 3700,  // Shilling ougandais
+      TZS: 2650,  // Shilling tanzanien
+      ZAR: 18.2,  // Rand
+      EUR: 0.92,
+      USD: 1
+    };
+
+    // Drapeaux SVG circulaires (dessinés)
+    const FLAGS = {
+      CI: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="8" height="24" fill="#f77f00"/><rect x="8" width="8" height="24" fill="#ffffff"/><rect x="16" width="8" height="24" fill="#009e60"/></g></svg>`,
+      SN: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="8" height="24" fill="#00853f"/><rect x="8" width="8" height="24" fill="#fdef42"/><rect x="16" width="8" height="24" fill="#e31b23"/><polygon points="12,8 13.2,11.2 16.5,11.2 13.8,13.2 14.9,16.5 12,14.5 9.1,16.5 10.2,13.2 7.5,11.2 10.8,11.2" fill="#00853f"/></g></svg>`,
+      ML: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="8" height="24" fill="#14b53a"/><rect x="8" width="8" height="24" fill="#fcd116"/><rect x="16" width="8" height="24" fill="#ce1126"/></g></svg>`,
+      BF: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="24" height="12" fill="#ef2b2d"/><rect y="12" width="24" height="12" fill="#009e49"/><polygon points="12,7.5 13.1,10.5 16.5,10.5 13.8,12.5 14.9,15.5 12,13.5 9.1,15.5 10.2,12.5 7.5,10.5 10.9,10.5" fill="#fcd116"/></g></svg>`,
+      BJ: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="9" height="24" fill="#008751"/><rect x="9" width="15" height="12" fill="#fcd116"/><rect x="9" y="12" width="15" height="12" fill="#e8112d"/></g></svg>`,
+      TG: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="24" height="4.8" fill="#006a4e"/><rect y="4.8" width="24" height="4.8" fill="#ffce00"/><rect y="9.6" width="24" height="4.8" fill="#006a4e"/><rect y="14.4" width="24" height="4.8" fill="#ffce00"/><rect y="19.2" width="24" height="4.8" fill="#006a4e"/><rect width="10" height="14.4" fill="#d21034"/><polygon points="5,3.5 5.8,5.8 8.2,5.8 6.3,7.2 7,9.5 5,8.2 3,9.5 3.7,7.2 1.8,5.8 4.2,5.8" fill="#fff"/></g></svg>`,
+      NE: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="24" height="8" fill="#e05206"/><rect y="8" width="24" height="8" fill="#fff"/><rect y="16" width="24" height="8" fill="#0db02b"/><circle cx="12" cy="12" r="3.2" fill="#e05206"/></g></svg>`,
+      CM: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="8" height="24" fill="#007a5e"/><rect x="8" width="8" height="24" fill="#fcd116"/><rect x="16" width="8" height="24" fill="#ce1126"/><polygon points="12,7.5 13.1,10.5 16.5,10.5 13.8,12.5 14.9,15.5 12,13.5 9.1,15.5 10.2,12.5 7.5,10.5 10.9,10.5" fill="#fcd116"/></g></svg>`,
+      GA: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="24" height="8" fill="#009e60"/><rect y="8" width="24" height="8" fill="#fcd116"/><rect y="16" width="24" height="8" fill="#3a75c4"/></g></svg>`,
+      CG: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="24" height="24" fill="#009543"/><polygon points="0,24 24,0 24,8 8,24" fill="#fbde4a"/><polygon points="0,16 0,24 8,24" fill="#dc241f"/></g></svg>`,
+      CD: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="24" height="24" fill="#007fff"/><polygon points="0,0 10,0 0,8" fill="#f7d618"/><polygon points="0,0 7,0 0,5.5" fill="#ce1021"/><polygon points="3.5,9 4.4,11.6 7.2,11.6 5,13.3 5.8,16 3.5,14.3 1.2,16 2,13.3 -0.2,11.6 2.6,11.6" fill="#f7d618"/></g></svg>`,
+      GN: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="8" height="24" fill="#ce1126"/><rect x="8" width="8" height="24" fill="#fcd116"/><rect x="16" width="8" height="24" fill="#009460"/></g></svg>`,
+      MA: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="24" height="24" fill="#c1272d"/><polygon points="12,6.5 13.5,10.8 18,10.8 14.4,13.5 15.8,17.8 12,15.2 8.2,17.8 9.6,13.5 6,10.8 10.5,10.8" fill="none" stroke="#006233" stroke-width="1.4"/></g></svg>`,
+      NG: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="8" height="24" fill="#008751"/><rect x="8" width="8" height="24" fill="#fff"/><rect x="16" width="8" height="24" fill="#008751"/></g></svg>`,
+      GH: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="24" height="8" fill="#ce1126"/><rect y="8" width="24" height="8" fill="#fcd116"/><rect y="16" width="24" height="8" fill="#006b3f"/><polygon points="12,8.5 13.1,11.5 16.5,11.5 13.8,13.5 14.9,16.5 12,14.5 9.1,16.5 10.2,13.5 7.5,11.5 10.9,11.5" fill="#000"/></g></svg>`,
+      KE: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="24" height="4.8" fill="#000"/><rect y="4.8" width="24" height="2.4" fill="#fff"/><rect y="7.2" width="24" height="9.6" fill="#bb0000"/><rect y="16.8" width="24" height="2.4" fill="#fff"/><rect y="19.2" width="24" height="4.8" fill="#006600"/><ellipse cx="12" cy="12" rx="4" ry="5.5" fill="#fff"/><ellipse cx="12" cy="12" rx="2.8" ry="4.2" fill="#bb0000"/><rect x="11.2" y="6.5" width="1.6" height="11" fill="#000"/></g></svg>`,
+      FR: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="8" height="24" fill="#002395"/><rect x="8" width="8" height="24" fill="#fff"/><rect x="16" width="8" height="24" fill="#ed2939"/></g></svg>`,
+      US: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="24" height="24" fill="#bf0a30"/><rect y="1.85" width="24" height="1.85" fill="#fff"/><rect y="5.54" width="24" height="1.85" fill="#fff"/><rect y="9.23" width="24" height="1.85" fill="#fff"/><rect y="12.92" width="24" height="1.85" fill="#fff"/><rect y="16.62" width="24" height="1.85" fill="#fff"/><rect y="20.31" width="24" height="1.85" fill="#fff"/><rect width="10" height="12.9" fill="#002868"/></g></svg>`,
+      DEFAULT: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="12" fill="#64748b"/><circle cx="12" cy="12" r="9" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M12 3v18M3 12h18" stroke="#94a3b8" stroke-width="1.2"/><ellipse cx="12" cy="12" rx="5" ry="9" fill="none" stroke="#94a3b8" stroke-width="1.2"/></svg>`
+    };
+
+    // Mapping pays → devise + nom
+    const COUNTRY_DATA = {
+      CI: { name: "Côte d'Ivoire", currency: "XOF", symbol: "FCFA" },
+      SN: { name: "Sénégal", currency: "XOF", symbol: "FCFA" },
+      ML: { name: "Mali", currency: "XOF", symbol: "FCFA" },
+      BF: { name: "Burkina Faso", currency: "XOF", symbol: "FCFA" },
+      BJ: { name: "Bénin", currency: "XOF", symbol: "FCFA" },
+      TG: { name: "Togo", currency: "XOF", symbol: "FCFA" },
+      NE: { name: "Niger", currency: "XOF", symbol: "FCFA" },
+      GW: { name: "Guinée-Bissau", currency: "XOF", symbol: "FCFA" },
+      CM: { name: "Cameroun", currency: "XAF", symbol: "FCFA" },
+      GA: { name: "Gabon", currency: "XAF", symbol: "FCFA" },
+      CG: { name: "Congo", currency: "XAF", symbol: "FCFA" },
+      TD: { name: "Tchad", currency: "XAF", symbol: "FCFA" },
+      CF: { name: "Centrafrique", currency: "XAF", symbol: "FCFA" },
+      GQ: { name: "Guinée équatoriale", currency: "XAF", symbol: "FCFA" },
+      CD: { name: "RDC", currency: "CDF", symbol: "CDF" },
+      GN: { name: "Guinée", currency: "GNF", symbol: "GNF" },
+      MA: { name: "Maroc", currency: "MAD", symbol: "MAD" },
+      DZ: { name: "Algérie", currency: "DZD", symbol: "DZD" },
+      TN: { name: "Tunisie", currency: "TND", symbol: "TND" },
+      NG: { name: "Nigeria", currency: "NGN", symbol: "₦" },
+      GH: { name: "Ghana", currency: "GHS", symbol: "GHS" },
+      KE: { name: "Kenya", currency: "KES", symbol: "KES" },
+      UG: { name: "Ouganda", currency: "UGX", symbol: "UGX" },
+      TZ: { name: "Tanzanie", currency: "TZS", symbol: "TZS" },
+      ZA: { name: "Afrique du Sud", currency: "ZAR", symbol: "ZAR" },
+      FR: { name: "France", currency: "EUR", symbol: "€" },
+      BE: { name: "Belgique", currency: "EUR", symbol: "€" },
+      US: { name: "États-Unis", currency: "USD", symbol: "$" },
+      DEFAULT: { name: "International", currency: "USD", symbol: "USD" }
+    };
+
+    // Préfixes Mobile Money (simplifiés – détection par préfixe)
+    // Format: { prefix: { network, color, short } }
+    const NETWORKS = {
+      // Côte d'Ivoire
+      "07": { name: "Orange Money", short: "OM", color: "#ff7900", countries: ["CI"] },
+      "05": { name: "MTN Money", short: "MTN", color: "#ffcc00", countries: ["CI"] },
+      "01": { name: "Moov Money", short: "MOOV", color: "#00a3e0", countries: ["CI"] },
+      "03": { name: "Wave", short: "WAVE", color: "#1dc8f0", countries: ["CI"] },
+
+      // Sénégal
+      "77": { name: "Orange Money", short: "OM", color: "#ff7900", countries: ["SN"] },
+      "78": { name: "Orange Money", short: "OM", color: "#ff7900", countries: ["SN"] },
+      "76": { name: "Free Money", short: "FREE", color: "#e30613", countries: ["SN"] },
+      "70": { name: "Wave", short: "WAVE", color: "#1dc8f0", countries: ["SN"] },
+      "75": { name: "Wave", short: "WAVE", color: "#1dc8f0", countries: ["SN"] },
+
+      // Mali
+      "90": { name: "Orange Money", short: "OM", color: "#ff7900", countries: ["ML"] },
+      "91": { name: "Orange Money", short: "OM", color: "#ff7900", countries: ["ML"] },
+      "70": { name: "Moov Money", short: "MOOV", color: "#00a3e0", countries: ["ML"] },
+      "66": { name: "Malitel Money", short: "ML", color: "#009639", countries: ["ML"] },
+      "76": { name: "Wave", short: "WAVE", color: "#1dc8f0", countries: ["ML"] },
+
+      // Cameroun
+      "69": { name: "Orange Money", short: "OM", color: "#ff7900", countries: ["CM"] },
+      "67": { name: "MTN Money", short: "MTN", color: "#ffcc00", countries: ["CM"] },
+      "65": { name: "MTN Money", short: "MTN", color: "#ffcc00", countries: ["CM"] },
+      "66": { name: "Nexttel", short: "NX", color: "#e30613", countries: ["CM"] },
+
+      // Burkina
+      "70": { name: "Orange Money", short: "OM", color: "#ff7900", countries: ["BF"] },
+      "76": { name: "Orange Money", short: "OM", color: "#ff7900", countries: ["BF"] },
+      "71": { name: "Moov Money", short: "MOOV", color: "#00a3e0", countries: ["BF"] },
+
+      // Bénin
+      "97": { name: "MTN Money", short: "MTN", color: "#ffcc00", countries: ["BJ"] },
+      "96": { name: "Moov Money", short: "MOOV", color: "#00a3e0", countries: ["BJ"] },
+      "90": { name: "Moov Money", short: "MOOV", color: "#00a3e0", countries: ["BJ"] },
+
+      // Togo
+      "90": { name: "TMoney", short: "TM", color: "#e30613", countries: ["TG"] },
+      "91": { name: "TMoney", short: "TM", color: "#e30613", countries: ["TG"] },
+      "70": { name: "Moov Money", short: "MOOV", color: "#00a3e0", countries: ["TG"] },
+
+      // RDC
+      "81": { name: "Airtel Money", short: "AIR", color: "#ed1c24", countries: ["CD"] },
+      "82": { name: "Airtel Money", short: "AIR", color: "#ed1c24", countries: ["CD"] },
+      "84": { name: "Orange Money", short: "OM", color: "#ff7900", countries: ["CD"] },
+      "85": { name: "Orange Money", short: "OM", color: "#ff7900", countries: ["CD"] },
+      "89": { name: "Orange Money", short: "OM", color: "#ff7900", countries: ["CD"] },
+      "97": { name: "M-Pesa", short: "MP", color: "#4caf50", countries: ["CD"] },
+      "99": { name: "M-Pesa", short: "MP", color: "#4caf50", countries: ["CD"] },
+
+      // Guinée
+      "62": { name: "Orange Money", short: "OM", color: "#ff7900", countries: ["GN"] },
+      "66": { name: "MTN Money", short: "MTN", color: "#ffcc00", countries: ["GN"] },
+
+      // Ghana
+      "24": { name: "MTN MoMo", short: "MTN", color: "#ffcc00", countries: ["GH"] },
+      "54": { name: "MTN MoMo", short: "MTN", color: "#ffcc00", countries: ["GH"] },
+      "55": { name: "MTN MoMo", short: "MTN", color: "#ffcc00", countries: ["GH"] },
+      "20": { name: "Vodafone Cash", short: "VOD", color: "#e60000", countries: ["GH"] },
+      "50": { name: "AirtelTigo", short: "AT", color: "#ed1c24", countries: ["GH"] },
+
+      // Nigeria
+      "80": { name: "MTN", short: "MTN", color: "#ffcc00", countries: ["NG"] },
+      "81": { name: "MTN", short: "MTN", color: "#ffcc00", countries: ["NG"] },
+      "70": { name: "Airtel", short: "AIR", color: "#ed1c24", countries: ["NG"] },
+      "90": { name: "Airtel", short: "AIR", color: "#ed1c24", countries: ["NG"] },
+      "81": { name: "Glo", short: "GLO", color: "#00a651", countries: ["NG"] },
+
+      // Kenya
+      "07": { name: "M-Pesa", short: "MP", color: "#4caf50", countries: ["KE"] },
+      "01": { name: "M-Pesa", short: "MP", color: "#4caf50", countries: ["KE"] }
+    };
+
+    // ========== STATE ==========
+    let detectedCountry = "DEFAULT";
+    let currentCurrency = "USD";
+
+    // ========== UTILS ==========
+    function formatNumber(num) {
+      return new Intl.NumberFormat('fr-FR').format(Math.round(num));
     }
-    updateClock(); setInterval(updateClock, 30000);
 
-    const colorList = document.getElementById("colorList");
-    COLORS.forEach(c => {
-      const btn = document.createElement("div");
-      btn.className = "color-btn" + (c === avatarColor ? " selected" : "");
-      btn.style.background = c;
-      btn.onclick = () => {
-        avatarColor = c;
-        document.getElementById("avatar").style.background = c;
-        document.getElementById("badge").style.background = c;
-        document.querySelectorAll(".color-btn").forEach(b => b.classList.remove("selected"));
-        btn.classList.add("selected");
-        document.getElementById("colorPop").classList.remove("show");
-      };
-      colorList.appendChild(btn);
-    });
+    function updateAmount() {
+      const rate = RATES[currentCurrency] || 1;
+      const totalUSD = BASE_USD * (1 + FEE_PERCENT / 100);
+      const localAmount = totalUSD * rate;
 
-    document.getElementById("avatar").addEventListener("click", e => {
-      e.stopPropagation();
-      const pop = document.getElementById("colorPop");
-      const r = e.currentTarget.getBoundingClientRect();
-      pop.style.top = (r.bottom + 8) + "px";
-      pop.style.left = Math.max(8, r.left - 20) + "px";
-      pop.classList.toggle("show");
-    });
-    document.addEventListener("click", () => document.getElementById("colorPop").classList.remove("show"));
+      const country = COUNTRY_DATA[detectedCountry] || COUNTRY_DATA.DEFAULT;
 
-    function seededRandom() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
-    function rand(a,b) { return a + seededRandom() * (b - a); }
-    function parseNum(s) { return parseInt(String(s||"").replace(/\s/g,"").replace(/[^\d]/g,""),10) || 0; }
-    function formatNum(n) { return new Intl.NumberFormat("fr-FR").format(Math.round(n)); }
-
-    function generateCurve(style, total, points) {
-      seed = Date.now() + Math.floor(Math.random() * 1e5);
-      points = points || (currentPeriod <= 2 ? 24 : currentPeriod <= 7 ? 28 : 60);
-      const data = new Array(points).fill(0);
-      if (style === "spike") {
-        const base = total / points * 0.1;
-        for (let i = 0; i < points; i++) data[i] = Math.max(0, base * rand(0.15, 1.4));
-        const s1 = Math.floor(points * 0.76), s2 = Math.floor(points * 0.89);
-        data[s1] = total * rand(0.14, 0.24); data[s1-1] = data[s1]*0.3; data[s1+1] = data[s1]*0.25;
-        data[s2] = total * rand(0.3, 0.42); data[s2-1] = data[s2]*0.38; data[s2+1] = data[s2]*0.18;
-        if (s2+2 < points) data[s2+2] = data[s2]*0.05;
-      } else if (style === "growth") {
-        for (let i = 0; i < points; i++) { const t = i/(points-1); data[i] = Math.max(0, Math.pow(t,1.5)*total*0.9/points*rand(0.5,1.5)); }
-      } else if (style === "stable") {
-        const avg = total / points; for (let i = 0; i < points; i++) data[i] = Math.max(0, avg * rand(0.4, 1.7));
-      } else if (style === "decline") {
-        for (let i = 0; i < points; i++) {
-          const t = i/(points-1);
-          let v = t < 0.55 ? (1-t*1.2)*total*0.6/points : (t-0.45)*total*0.4/points;
-          data[i] = Math.max(0, v * rand(0.4, 1.5));
-        }
-      } else if (style === "burst") {
-        for (let i = 0; i < points; i++) {
-          const t = i/(points-1);
-          if (t < 0.2) data[i] = total * rand(0.08, 0.18);
-          else if (t < 0.35) data[i] = total * rand(0.01, 0.05);
-          else data[i] = total / points * rand(0.1, 0.5);
-        }
+      if (currentCurrency === "USD") {
+        document.getElementById("displayAmount").textContent = `$${totalUSD.toFixed(2)} USD`;
+        document.getElementById("amountDetail").textContent = `150 USD + 5 % de frais`;
+      } else if (currentCurrency === "EUR") {
+        document.getElementById("displayAmount").textContent = `${localAmount.toFixed(2)} €`;
+        document.getElementById("amountDetail").textContent = `≈ $${totalUSD.toFixed(2)} USD (150 + 5 %)`;
       } else {
-        for (let i = 0; i < points; i++) data[i] = Math.max(0, (total/points)*rand(0.15, 2.3));
-        for (let k = 0; k < 3; k++) data[Math.floor(rand(4, points-4))] *= rand(2.2, 5);
-      }
-      const sum = data.reduce((a,b)=>a+b,0) || 1;
-      const f = total / sum;
-      for (let i = 0; i < points; i++) data[i] = Math.round(data[i]*f);
-      const out = [...data];
-      for (let i = 1; i < points-1; i++) out[i] = Math.round((data[i-1]+data[i]*2+data[i+1])/4);
-      return out;
-    }
-
-    function drawChart(data) {
-      const canvas = document.getElementById("chart");
-      const ctx = canvas.getContext("2d");
-      const dpr = window.devicePixelRatio || 1;
-      const rect = canvas.parentElement.getBoundingClientRect();
-      canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
-      ctx.scale(dpr, dpr);
-      const w = rect.width, h = rect.height;
-      const pad = { t: 6, r: 4, b: 4, l: 36 };
-      ctx.clearRect(0, 0, w, h);
-      const maxVal = Math.max(...data, 1) * 1.1;
-      const top = Math.ceil(maxVal / 100) * 100 || 1000;
-      document.getElementById("yLabels").innerHTML = `<span>${formatNum(top)}</span><span>${formatNum(Math.round(top/2))}</span><span>0</span>`;
-      const plotW = w - pad.l - pad.r, plotH = h - pad.t - pad.b;
-      ctx.strokeStyle = "#1a1a1a"; ctx.lineWidth = 1;
-      for (let i = 0; i <= 4; i++) {
-        const y = pad.t + (plotH/4)*i;
-        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w-pad.r, y); ctx.stroke();
-      }
-      const pts = data.map((v,i) => ({
-        x: pad.l + (i/(data.length-1))*plotW,
-        y: pad.t + plotH - (v/maxVal)*plotH
-      }));
-      ctx.beginPath();
-      ctx.moveTo(pts[0].x, pad.t+plotH);
-      pts.forEach(p => ctx.lineTo(p.x, p.y));
-      ctx.lineTo(pts[pts.length-1].x, pad.t+plotH);
-      ctx.closePath();
-      const g = ctx.createLinearGradient(0, pad.t, 0, pad.t+plotH);
-      g.addColorStop(0, "rgba(59,130,246,0.2)"); g.addColorStop(1, "rgba(59,130,246,0)");
-      ctx.fillStyle = g; ctx.fill();
-      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
-      for (let i = 1; i < pts.length; i++) {
-        const prev = pts[i-1], curr = pts[i];
-        ctx.quadraticCurveTo(prev.x, prev.y, (prev.x+curr.x)/2, (prev.y+curr.y)/2);
-      }
-      ctx.lineTo(pts[pts.length-1].x, pts[pts.length-1].y);
-      ctx.strokeStyle = "#3b82f6"; ctx.lineWidth = 2.4; ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.stroke();
-    }
-
-    function updateDates(days) {
-      const end = new Date(), start = new Date();
-      start.setDate(end.getDate() - Math.max(days-1, 0));
-      const m = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
-      const fmt = d => d.getDate()+" "+m[d.getMonth()];
-      if (days === 1) document.getElementById("xLabels").innerHTML = `<span>00h</span><span>06h</span><span>12h</span><span>18h</span><span>Maintenant</span>`;
-      else if (days === 2) document.getElementById("xLabels").innerHTML = `<span>Hier 00h</span><span>Hier 12h</span><span>Auj. 00h</span><span>Auj. 12h</span><span>Maintenant</span>`;
-      else {
-        const m1 = new Date(start.getTime()+(end-start)*0.25);
-        const m2 = new Date(start.getTime()+(end-start)*0.5);
-        const m3 = new Date(start.getTime()+(end-start)*0.75);
-        document.getElementById("xLabels").innerHTML = `<span>${fmt(start)}</span><span>${fmt(m1)}</span><span>${fmt(m2)}</span><span>${fmt(m3)}</span><span>${fmt(end)}</span>`;
+        document.getElementById("displayAmount").textContent = `${formatNumber(localAmount)} ${country.symbol}`;
+        document.getElementById("amountDetail").textContent = `≈ $${totalUSD.toFixed(2)} USD (150 + 5 %) · 1 USD = ${rate} ${country.symbol}`;
       }
     }
 
-    function refreshCurve() {
-      const visits = parseNum(document.getElementById("statVisits").textContent);
-      chartData = generateCurve(document.getElementById("curveStyle").value, visits);
-      drawChart(chartData); updateDates(currentPeriod);
+    function detectNetwork(phone) {
+      // Nettoyer le numéro
+      let cleaned = phone.replace(/[\s\-\.\(\)]/g, "");
+      // Enlever indicatif international si présent
+      if (cleaned.startsWith("+")) cleaned = cleaned.slice(1);
+      if (cleaned.startsWith("00")) cleaned = cleaned.slice(2);
+
+      // Indicatifs pays courants
+      const countryCodes = {
+        "225": "CI", "221": "SN", "223": "ML", "226": "BF", "229": "BJ",
+        "228": "TG", "227": "NE", "237": "CM", "241": "GA", "242": "CG",
+        "243": "CD", "224": "GN", "233": "GH", "234": "NG", "254": "KE"
+      };
+
+      let localNumber = cleaned;
+      let forcedCountry = null;
+
+      for (const [code, ctry] of Object.entries(countryCodes)) {
+        if (cleaned.startsWith(code)) {
+          localNumber = cleaned.slice(code.length);
+          forcedCountry = ctry;
+          break;
+        }
+      }
+
+      // Prendre les 2 premiers chiffres du numéro local
+      const prefix2 = localNumber.slice(0, 2);
+      const prefix1 = localNumber.slice(0, 1);
+
+      // Chercher le réseau
+      let match = NETWORKS[prefix2] || NETWORKS[prefix1];
+
+      if (match) {
+        // Vérifier si le pays correspond (optionnel, on accepte quand même)
+        return match;
+      }
+      return null;
     }
-    function regenerateCurve() { seed = Date.now() + Math.floor(Math.random()*999999); refreshCurve(); }
-    function periodText(d) { return d===1?"Aujourd'hui":d===2?"Hier":d+" jours"; }
 
-    function setupEdit(el, opts={}) {
-      el.addEventListener("focus", () => { const r=document.createRange(); r.selectNodeContents(el); const s=window.getSelection(); s.removeAllRanges(); s.addRange(r); });
-      el.addEventListener("blur", () => {
-        if (opts.isNum) { const n=parseNum(el.textContent); el.textContent=formatNum(n); if(opts.onChange) opts.onChange(n); }
-        else if (opts.onChange) opts.onChange(el.textContent.trim());
-      });
-      el.addEventListener("keydown", e => { if(e.key==="Enter"){e.preventDefault(); el.blur();} });
+    // ========== COUNTRY DETECTION ==========
+    async function detectCountry() {
+      try {
+        // Utilisation d'une API gratuite de géolocalisation IP
+        const res = await fetch("https://ipapi.co/json/", { timeout: 4000 });
+        if (!res.ok) throw new Error("API fail");
+        const data = await res.json();
+        const code = (data.country_code || "DEFAULT").toUpperCase();
+        detectedCountry = COUNTRY_DATA[code] ? code : "DEFAULT";
+      } catch (e) {
+        // Fallback : on regarde le navigateur ou on met Cameroun par défaut (user is in CM)
+        const lang = navigator.language || "fr";
+        if (lang.includes("fr-CI") || lang.includes("fr-ci")) detectedCountry = "CI";
+        else if (lang.includes("fr-SN")) detectedCountry = "SN";
+        else if (lang.includes("fr-CM") || lang.includes("fr-cm")) detectedCountry = "CM";
+        else detectedCountry = "CM"; // défaut raisonnable
+      }
+
+      const country = COUNTRY_DATA[detectedCountry] || COUNTRY_DATA.DEFAULT;
+      currentCurrency = country.currency;
+
+      document.getElementById("countryName").textContent = country.name;
+      
+      // Injecter le drapeau SVG dessiné
+      const flagSvg = FLAGS[detectedCountry] || FLAGS.DEFAULT;
+      document.getElementById("flagContainer").innerHTML = flagSvg;
+
+      updateAmount();
     }
 
-    setupEdit(document.getElementById("badge"), { onChange: v => { document.getElementById("badge").textContent=(v||"LW").substring(0,3).toUpperCase(); }});
-    setupEdit(document.getElementById("pageName"));
-    setupEdit(document.getElementById("greet"));
-    setupEdit(document.getElementById("statLive"), { isNum: true });
-    setupEdit(document.getElementById("statVisits"), { isNum: true, onChange: () => refreshCurve() });
-    setupEdit(document.getElementById("statSales"), { isNum: true });
-    setupEdit(document.getElementById("statOrders"), { isNum: true });
-    setupEdit(document.getElementById("statCurrency"));
+    // ========== EVENT LISTENERS ==========
+    document.getElementById("phone").addEventListener("input", function () {
+      const value = this.value.trim();
+      const box = document.getElementById("networkBox");
 
-    const notif = document.getElementById("notif");
-    setupEdit(notif, { isNum: true, onChange: n => {
-      if (n<=0) { notif.classList.add("hidden"); notif.textContent="0"; }
-      else { notif.classList.remove("hidden"); notif.textContent = n>99?"99+":String(n); }
-    }});
+      if (value.length < 4) {
+        box.classList.remove("visible");
+        return;
+      }
 
-    document.getElementById("periodSelect").addEventListener("change", function() {
-      currentPeriod = parseInt(this.value);
-      document.getElementById("periodLabel").textContent = periodText(currentPeriod);
-      refreshCurve();
+      const network = detectNetwork(value);
+      if (network) {
+        document.getElementById("networkIcon").textContent = network.short;
+        document.getElementById("networkIcon").style.background = network.color;
+        document.getElementById("networkName").textContent = network.name;
+        const country = COUNTRY_DATA[detectedCountry] || COUNTRY_DATA.DEFAULT;
+        document.getElementById("networkCountry").textContent = country.name;
+        box.classList.add("visible");
+      } else {
+        box.classList.remove("visible");
+      }
     });
-    document.getElementById("periodBtn").addEventListener("click", () => {
-      const opts = [1,2,7,28,90,180,365];
-      currentPeriod = opts[(opts.indexOf(currentPeriod)+1)%opts.length];
-      document.getElementById("periodSelect").value = currentPeriod;
-      document.getElementById("periodLabel").textContent = periodText(currentPeriod);
-      refreshCurve();
+
+    document.getElementById("payForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const overlay = document.getElementById("overlay");
+      const loadingState = document.getElementById("loadingState");
+      const errorState = document.getElementById("errorState");
+
+      // Reset
+      loadingState.style.display = "block";
+      errorState.style.display = "none";
+      overlay.classList.add("active");
+
+      // Simulation de traitement
+      setTimeout(() => {
+        loadingState.style.display = "none";
+        errorState.style.display = "block";
+      }, 2800); // ~2.8 secondes de chargement
     });
-    document.getElementById("curveStyle").addEventListener("change", refreshCurve);
-    window.addEventListener("resize", () => drawChart(chartData));
-    refreshCurve();
+
+    document.getElementById("closeModal").addEventListener("click", function () {
+      document.getElementById("overlay").classList.remove("active");
+    });
+
+    // Fermer en cliquant à l'extérieur
+    document.getElementById("overlay").addEventListener("click", function (e) {
+      if (e.target === this) {
+        this.classList.remove("active");
+      }
+    });
+
+    // Init
+    detectCountry();
   </script>
 </body>
 </html>
+```
