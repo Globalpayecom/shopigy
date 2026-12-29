@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Simulateur Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #0a0a0a;
+      color: #fff;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    .hint {
+      text-align: center;
+      padding: 12px 16px 8px;
+      font-size: 0.72rem;
+      color: #555;
+    }
+    .hint span {
+      background: #161616;
+      padding: 5px 12px;
+      border-radius: 20px;
+    }
+    .phone {
+      max-width: 390px;
+      margin: 0 auto 20px;
+      background: #000;
+      border-radius: 32px;
+      overflow: hidden;
+      border: 1px solid #222;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    }
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 22px 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px 8px;
+    }
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #a855f7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+    .avatar:hover { border-color: #c084fc; }
+    .avatar svg { width: 18px; height: 18px; fill: white; }
+    .badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: #7c3aed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+      cursor: text;
+      outline: none;
+      border: 2px solid transparent;
+    }
+    .badge:focus, .badge:hover { border-color: #a78bfa; }
+    .page-name {
+      flex: 1;
+      font-size: 0.9rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: text;
+      outline: none;
+      padding: 3px 4px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+    }
+    .page-name:focus, .page-name:hover {
+      background: #1a1a1a;
+      border-color: #333;
+    }
+    .bell-wrap {
+      position: relative;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+    .bell { width: 22px; height: 22px; opacity: 0.85; }
+    .notif {
+      position: absolute;
+      top: -1px;
+      right: -3px;
+      min-width: 17px;
+      height: 17px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 0.62rem;
+      font-weight: 700;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 3px;
+      border: 2px solid #000;
+      cursor: text;
+      outline: none;
+    }
+    .notif.hidden { display: none; }
+    .stats {
+      display: flex;
+      gap: 6px;
+      padding: 6px 12px 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .stats::-webkit-scrollbar { display: none; }
+    .pill {
+      background: #1c1c1e;
+      border-radius: 12px;
+      padding: 8px 12px;
+      flex-shrink: 0;
+    }
+    .pill.active {
+      background: #2c2c2e;
+      border: 1px solid #3a3a3c;
+    }
+    .pill-label {
+      font-size: 0.68rem;
+      color: #8e8e93;
+      margin-bottom: 1px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 2px rgba(34,197,94,0.25);
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .pill-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      cursor: text;
+      outline: none;
+      border-radius: 3px;
+      padding: 0 2px;
+      border: 1px solid transparent;
+      display: inline;
+    }
+    .pill-value:hover, .pill-value:focus {
+      background: #2a2a2c;
+      border-color: #3b82f6;
+    }
+    .trend {
+      font-size: 0.7rem;
+      color: #8e8e93;
+      margin-left: 1px;
+    }
+    .chart-wrap {
+      padding: 4px 10px 6px;
+      position: relative;
+    }
+    .y-labels {
+      position: absolute;
+      left: 12px;
+      top: 8px;
+      bottom: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 0.65rem;
+      color: #444;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .chart-box {
+      height: 170px;
+      width: 100%;
+      position: relative;
+    }
+    canvas { width: 100% !important; height: 100% !important; }
+    .x-labels {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 4px 0;
+      font-size: 0.65rem;
+      color: #666;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      padding: 8px 16px 16px;
+      justify-content: center;
+    }
+    .act-btn {
+      background: #1c1c1e;
+      border: 1px solid transparent;
+      color: #e5e5ea;
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 9px 14px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-family: inherit;
+      cursor: pointer;
+      outline: none;
+    }
+    .act-btn:hover, .act-btn:focus {
+      border-color: #3b82f6;
+      background: #252528;
+    }
+    .bottom {
+      background: #f5f5f7;
+      border-radius: 20px 20px 0 0;
+      padding: 18px 16px 0;
+      color: #1c1c1e;
+      min-height: 260px;
+    }
+    .greet {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      cursor: text;
+      outline: none;
+      padding: 2px 4px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      color: #1c1c1e;
+    }
+    .greet:hover, .greet:focus {
+      background: #ebebed;
+      border-color: #ccc;
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #1c1c1e;
+    }
+    .card p {
+      font-size: 0.82rem;
+      color: #6b7280;
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+    .card-img {
+      width: 100%;
+      height: 90px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #a7f3d0, #34d399, #10b981);
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      overflow: hidden;
+    }
+    .card-btn {
+      display: inline-block;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 20px;
+      padding: 7px 14px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #1c1c1e;
+      margin-top: 8px;
+      font-family: inherit;
+    }
+    .nav {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 10px 8px 22px;
+      background: #f5f5f7;
+    }
+    .nav-item {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #9ca3af;
+    }
+    .nav-item.active {
+      background: #e5e7eb;
+      color: #1c1c1e;
+    }
+    .nav-item svg { width: 20px; height: 20px; }
+    .color-pop {
+      position: fixed;
+      background: #1c1c1e;
+      border: 1px solid #333;
+      border-radius: 14px;
+      padding: 12px;
+      display: none;
+      z-index: 100;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    }
+    .color-pop.show { display: block; }
+    .color-pop p {
+      font-size: 0.7rem;
+      color: #888;
+      margin-bottom: 8px;
+    }
+    .colors {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+    .color-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .color-btn:hover, .color-btn.selected {
+      border-color: #fff;
+      transform: scale(1.1);
+    }
+    .quick {
+      max-width: 390px;
+      margin: 0 auto 40px;
+      padding: 0 8px;
+    }
+    .quick-inner {
+      background: #121212;
+      border: 1px solid #222;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .quick-inner label {
+      font-size: 0.68rem;
+      color: #666;
+      font-weight: 600;
+      display: block;
+      margin-bottom: 3px;
+    }
+    .quick-inner select {
+      background: #1c1c1e;
+      border: 1px solid #333;
+      color: #fff;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-family: inherit;
+      outline: none;
+    }
+    .btn-curve {
+      background: #3b82f6;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      margin-left: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hint"><span>Clique sur les chiffres / textes pour modifier · Clique sur le cercle pour changer la couleur</span></div>
+
+  <div class="phone">
+    <div class="status-bar">
+      <span id="clock">05:53</span>
+      <div class="status-right">
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="0.5"/><rect x="4.5" y="5" width="3" height="7" rx="0.5"/><rect x="9" y="2" width="3" height="10" rx="0.5"/><rect x="13.5" y="0" width="2.5" height="12" rx="0.5" opacity="0.3"/></svg>
+        <svg width="15" height="12" viewBox="0 0 15 12" fill="#fff"><path d="M7.5 2.5c2.2 0 4.2 0.9 5.6 2.3l-1.1 1.1C10.9 4.8 9.3 4.1 7.5 4.1S4.1 4.8 3 5.9L1.9 4.8C3.3 3.4 5.3 2.5 7.5 2.5zM7.5 0C10.5 0 13.2 1.2 15 3.2l-1.2 1.2C12.3 2.7 10 1.7 7.5 1.7S2.7 2.7 1.2 4.4L0 3.2C1.8 1.2 4.5 0 7.5 0zM7.5 5c1.4 0 2.6 0.6 3.5 1.5L7.5 10 4 6.5C4.9 5.6 6.1 5 7.5 5z"/></svg>
+        <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0" y="1" width="21" height="10" rx="2" stroke="#fff" stroke-width="1" fill="none"/><rect x="1.5" y="2.5" width="14" height="7" rx="1" fill="#fff"/><rect x="22" y="3.5" width="2" height="5" rx="0.5" fill="#fff" opacity="0.5"/></svg>
+      </div>
+    </div>
+
+    <div class="header">
+      <div class="avatar" id="avatar" title="Changer la couleur">
+        <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+      </div>
+      <div class="badge" id="badge" contenteditable="true" spellcheck="false">LW</div>
+      <div class="page-name" id="pageName" contenteditable="true" spellcheck="false">LUMINEUX Red Light Therapy W...</div>
+      <div class="bell-wrap">
+        <svg class="bell" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="2">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        <div class="notif" id="notif" contenteditable="true" spellcheck="false">3</div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="pill">
+        <div class="pill-label"><span class="live-dot"></span> En direct</div>
+        <span class="pill-value" id="statLive" contenteditable="true" spellcheck="false">0</span>
+      </div>
+      <div class="pill active">
+        <div class="pill-label">Visites</div>
+        <span class="pill-value" id="statVisits" contenteditable="true" spellcheck="false">2 987</span>
+      </div>
+      <div class="pill">
+        <div class="pill-label">Ventes totales</div>
+        <span class="pill-value" id="statSales" contenteditable="true" spellcheck="false">2 604</span>
+        <span class="pill-value" id="statCurrency" contenteditable="true" spellcheck="false">$</span>
+        <span class="trend">↗</span>
+      </div>
+      <div class="pill">
+        <div class="pill-label">Commandes</div>
+        <span class="pill-value" id="statOrders" contenteditable="true" spellcheck="false">17</span>
+        <span class="trend">↗</span>
+      </div>
+    </div>
+
+    <div class="chart-wrap">
+      <div class="y-labels" id="yLabels">
+        <span>1 000</span>
+        <span>500</span>
+        <span>0</span>
+      </div>
+      <div class="chart-box">
+        <canvas id="chart"></canvas>
+      </div>
+      <div class="x-labels" id="xLabels">
+        <span>30 sept.</span><span>20 oct.</span><span>9 nov.</span><span>29 nov.</span><span>19 déc.</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="act-btn" id="periodBtn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span id="periodLabel">90 jours</span>
+      </button>
+      <button class="act-btn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+        Afficher le rapport
+      </button>
+    </div>
+
+    <div class="bottom">
+      <div class="greet" id="greet" contenteditable="true" spellcheck="false">Bonjour ! Voici votre activité</div>
+      <div class="card">
+        <h3>Générer du trafic avec les médias sociaux</h3>
+        <p>Attirez, convertissez et fidélisez des clients grâce à Instagram, TikTok et Facebook.</p>
+        <div class="card-img"></div>
+        <button class="card-btn">Voir comment</button>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <h3>Augmenter la visibilité et la conversion avec des applications</h3>
+      </div>
+      <div class="nav">
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></div>
+        <div class="nav-item active"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></div>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></div>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></div>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></div>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="color-pop" id="colorPop">
+    <p>Couleur du logo</p>
+    <div class="colors" id="colorList"></div>
+  </div>
+
+  <div class="quick">
+    <div class="quick-inner">
+      <div>
+        <label>Style courbe</label>
+        <select id="curveStyle">
+          <option value="spike">Pics récents (viral)</option>
+          <option value="growth">Croissance</option>
+          <option value="stable">Stable</option>
+          <option value="decline">Déclin + reprise</option>
+          <option value="burst">Explosion puis calme</option>
+          <option value="random">Aléatoire</option>
+        </select>
+      </div>
+      <div>
+        <label>Période</label>
+        <select id="periodSelect">
+          <option value="1">Aujourd'hui</option>
+          <option value="2">Hier</option>
+          <option value="7">7 jours</option>
+          <option value="28">28 jours</option>
+          <option value="90" selected>90 jours</option>
+          <option value="180">180 jours</option>
+          <option value="365">1 an</option>
+        </select>
+      </div>
+      <button class="btn-curve" onclick="regenerateCurve()">Nouvelle courbe</button>
+    </div>
+  </div>
+
+  <script>
+    let chartData = [], seed = Date.now(), currentPeriod = 90, avatarColor = "#a855f7";
+    const COLORS = ["#a855f7","#7c3aed","#6366f1","#3b82f6","#0ea5e9","#14b8a6","#22c55e","#84cc16","#eab308","#f97316","#ef4444","#ec4899","#f43f5e","#8b5cf6","#06b6d4"];
+
+    function updateClock() {
+      const n = new Date();
+      document.getElementById("clock").textContent = String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
+    }
+    updateClock(); setInterval(updateClock, 30000);
+
+    const colorList = document.getElementById("colorList");
+    COLORS.forEach(c => {
+      const btn = document.createElement("div");
+      btn.className = "color-btn" + (c === avatarColor ? " selected" : "");
+      btn.style.background = c;
+      btn.onclick = () => {
+        avatarColor = c;
+        document.getElementById("avatar").style.background = c;
+        document.getElementById("badge").style.background = c;
+        document.querySelectorAll(".color-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        document.getElementById("colorPop").classList.remove("show");
+      };
+      colorList.appendChild(btn);
+    });
+
+    document.getElementById("avatar").addEventListener("click", e => {
+      e.stopPropagation();
+      const pop = document.getElementById("colorPop");
+      const r = e.currentTarget.getBoundingClientRect();
+      pop.style.top = (r.bottom + 8) + "px";
+      pop.style.left = Math.max(8, r.left - 20) + "px";
+      pop.classList.toggle("show");
+    });
+    document.addEventListener("click", () => document.getElementById("colorPop").classList.remove("show"));
+
+    function seededRandom() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+    function rand(a,b) { return a + seededRandom() * (b - a); }
+    function parseNum(s) { return parseInt(String(s||"").replace(/\s/g,"").replace(/[^\d]/g,""),10) || 0; }
+    function formatNum(n) { return new Intl.NumberFormat("fr-FR").format(Math.round(n)); }
+
+    function generateCurve(style, total, points) {
+      seed = Date.now() + Math.floor(Math.random() * 1e5);
+      points = points || (currentPeriod <= 2 ? 24 : currentPeriod <= 7 ? 28 : 60);
+      const data = new Array(points).fill(0);
+      if (style === "spike") {
+        const base = total / points * 0.1;
+        for (let i = 0; i < points; i++) data[i] = Math.max(0, base * rand(0.15, 1.4));
+        const s1 = Math.floor(points * 0.76), s2 = Math.floor(points * 0.89);
+        data[s1] = total * rand(0.14, 0.24); data[s1-1] = data[s1]*0.3; data[s1+1] = data[s1]*0.25;
+        data[s2] = total * rand(0.3, 0.42); data[s2-1] = data[s2]*0.38; data[s2+1] = data[s2]*0.18;
+        if (s2+2 < points) data[s2+2] = data[s2]*0.05;
+      } else if (style === "growth") {
+        for (let i = 0; i < points; i++) { const t = i/(points-1); data[i] = Math.max(0, Math.pow(t,1.5)*total*0.9/points*rand(0.5,1.5)); }
+      } else if (style === "stable") {
+        const avg = total / points; for (let i = 0; i < points; i++) data[i] = Math.max(0, avg * rand(0.4, 1.7));
+      } else if (style === "decline") {
+        for (let i = 0; i < points; i++) {
+          const t = i/(points-1);
+          let v = t < 0.55 ? (1-t*1.2)*total*0.6/points : (t-0.45)*total*0.4/points;
+          data[i] = Math.max(0, v * rand(0.4, 1.5));
+        }
+      } else if (style === "burst") {
+        for (let i = 0; i < points; i++) {
+          const t = i/(points-1);
+          if (t < 0.2) data[i] = total * rand(0.08, 0.18);
+          else if (t < 0.35) data[i] = total * rand(0.01, 0.05);
+          else data[i] = total / points * rand(0.1, 0.5);
+        }
+      } else {
+        for (let i = 0; i < points; i++) data[i] = Math.max(0, (total/points)*rand(0.15, 2.3));
+        for (let k = 0; k < 3; k++) data[Math.floor(rand(4, points-4))] *= rand(2.2, 5);
+      }
+      const sum = data.reduce((a,b)=>a+b,0) || 1;
+      const f = total / sum;
+      for (let i = 0; i < points; i++) data[i] = Math.round(data[i]*f);
+      const out = [...data];
+      for (let i = 1; i < points-1; i++) out[i] = Math.round((data[i-1]+data[i]*2+data[i+1])/4);
+      return out;
+    }
+
+    function drawChart(data) {
+      const canvas = document.getElementById("chart");
+      const ctx = canvas.getContext("2d");
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+      const w = rect.width, h = rect.height;
+      const pad = { t: 6, r: 4, b: 4, l: 36 };
+      ctx.clearRect(0, 0, w, h);
+      const maxVal = Math.max(...data, 1) * 1.1;
+      const top = Math.ceil(maxVal / 100) * 100 || 1000;
+      document.getElementById("yLabels").innerHTML = `<span>${formatNum(top)}</span><span>${formatNum(Math.round(top/2))}</span><span>0</span>`;
+      const plotW = w - pad.l - pad.r, plotH = h - pad.t - pad.b;
+      ctx.strokeStyle = "#1a1a1a"; ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.t + (plotH/4)*i;
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w-pad.r, y); ctx.stroke();
+      }
+      const pts = data.map((v,i) => ({
+        x: pad.l + (i/(data.length-1))*plotW,
+        y: pad.t + plotH - (v/maxVal)*plotH
+      }));
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pad.t+plotH);
+      pts.forEach(p => ctx.lineTo(p.x, p.y));
+      ctx.lineTo(pts[pts.length-1].x, pad.t+plotH);
+      ctx.closePath();
+      const g = ctx.createLinearGradient(0, pad.t, 0, pad.t+plotH);
+      g.addColorStop(0, "rgba(59,130,246,0.2)"); g.addColorStop(1, "rgba(59,130,246,0)");
+      ctx.fillStyle = g; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) {
+        const prev = pts[i-1], curr = pts[i];
+        ctx.quadraticCurveTo(prev.x, prev.y, (prev.x+curr.x)/2, (prev.y+curr.y)/2);
+      }
+      ctx.lineTo(pts[pts.length-1].x, pts[pts.length-1].y);
+      ctx.strokeStyle = "#3b82f6"; ctx.lineWidth = 2.4; ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.stroke();
+    }
+
+    function updateDates(days) {
+      const end = new Date(), start = new Date();
+      start.setDate(end.getDate() - Math.max(days-1, 0));
+      const m = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+      const fmt = d => d.getDate()+" "+m[d.getMonth()];
+      if (days === 1) document.getElementById("xLabels").innerHTML = `<span>00h</span><span>06h</span><span>12h</span><span>18h</span><span>Maintenant</span>`;
+      else if (days === 2) document.getElementById("xLabels").innerHTML = `<span>Hier 00h</span><span>Hier 12h</span><span>Auj. 00h</span><span>Auj. 12h</span><span>Maintenant</span>`;
+      else {
+        const m1 = new Date(start.getTime()+(end-start)*0.25);
+        const m2 = new Date(start.getTime()+(end-start)*0.5);
+        const m3 = new Date(start.getTime()+(end-start)*0.75);
+        document.getElementById("xLabels").innerHTML = `<span>${fmt(start)}</span><span>${fmt(m1)}</span><span>${fmt(m2)}</span><span>${fmt(m3)}</span><span>${fmt(end)}</span>`;
+      }
+    }
+
+    function refreshCurve() {
+      const visits = parseNum(document.getElementById("statVisits").textContent);
+      chartData = generateCurve(document.getElementById("curveStyle").value, visits);
+      drawChart(chartData); updateDates(currentPeriod);
+    }
+    function regenerateCurve() { seed = Date.now() + Math.floor(Math.random()*999999); refreshCurve(); }
+    function periodText(d) { return d===1?"Aujourd'hui":d===2?"Hier":d+" jours"; }
+
+    function setupEdit(el, opts={}) {
+      el.addEventListener("focus", () => { const r=document.createRange(); r.selectNodeContents(el); const s=window.getSelection(); s.removeAllRanges(); s.addRange(r); });
+      el.addEventListener("blur", () => {
+        if (opts.isNum) { const n=parseNum(el.textContent); el.textContent=formatNum(n); if(opts.onChange) opts.onChange(n); }
+        else if (opts.onChange) opts.onChange(el.textContent.trim());
+      });
+      el.addEventListener("keydown", e => { if(e.key==="Enter"){e.preventDefault(); el.blur();} });
+    }
+
+    setupEdit(document.getElementById("badge"), { onChange: v => { document.getElementById("badge").textContent=(v||"LW").substring(0,3).toUpperCase(); }});
+    setupEdit(document.getElementById("pageName"));
+    setupEdit(document.getElementById("greet"));
+    setupEdit(document.getElementById("statLive"), { isNum: true });
+    setupEdit(document.getElementById("statVisits"), { isNum: true, onChange: () => refreshCurve() });
+    setupEdit(document.getElementById("statSales"), { isNum: true });
+    setupEdit(document.getElementById("statOrders"), { isNum: true });
+    setupEdit(document.getElementById("statCurrency"));
+
+    const notif = document.getElementById("notif");
+    setupEdit(notif, { isNum: true, onChange: n => {
+      if (n<=0) { notif.classList.add("hidden"); notif.textContent="0"; }
+      else { notif.classList.remove("hidden"); notif.textContent = n>99?"99+":String(n); }
+    }});
+
+    document.getElementById("periodSelect").addEventListener("change", function() {
+      currentPeriod = parseInt(this.value);
+      document.getElementById("periodLabel").textContent = periodText(currentPeriod);
+      refreshCurve();
+    });
+    document.getElementById("periodBtn").addEventListener("click", () => {
+      const opts = [1,2,7,28,90,180,365];
+      currentPeriod = opts[(opts.indexOf(currentPeriod)+1)%opts.length];
+      document.getElementById("periodSelect").value = currentPeriod;
+      document.getElementById("periodLabel").textContent = periodText(currentPeriod);
+      refreshCurve();
+    });
+    document.getElementById("curveStyle").addEventListener("change", refreshCurve);
+    window.addEventListener("resize", () => drawChart(chartData));
+    refreshCurve();
+  </script>
+</body>
+</html>
