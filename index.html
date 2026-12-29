@@ -1,834 +1,1054 @@
-Voici le code complet du fichier :
-
-```html
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Paiement sécurisé</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="ShopPay">
+  <title>ShopPay Bridge — Espace marchand</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <style>
     :root {
       --bg: #f5f5f5;
-      --card: #ffffff;
+      --surface: #ffffff;
+      --surface-hover: #f0f0f0;
       --text: #121212;
-      --text-muted: #6b7280;
-      --green: #10a05c;
-      --green-light: #9fe870;
-      --green-bg: rgba(16, 160, 92, 0.1);
-      --border: #e5e7eb;
-      --warning-bg: #fffbeb;
-      --warning-border: #fde68a;
-      --error: #dc2626;
-      --radius: 16px;
-      --shadow: 0 4px 24px rgba(0,0,0,0.06);
+      --text-muted: #6a6a6a;
+      --accent: #9fe870;
+      --accent-text: #163300;
+      --accent-hover: #8cdc5e;
+      --border: #e0e0e0;
+      --danger: #e03e3e;
+      --success: #10a05c;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --info: #2563eb;
+      --info-bg: #eff6ff;
+      --info-border: #bfdbfe;
+      --shadow: 0 4px 12px rgba(0,0,0,0.05);
     }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121212;
+        --surface: #1e1e1e;
+        --surface-hover: #2c2c2c;
+        --text: #ffffff;
+        --text-muted: #a0a0a0;
+        --border: #333333;
+        --shadow: 0 4px 12px rgba(0,0,0,0.3);
+        --warn-bg: #2a2110;
+        --warn-border: #92400e;
+        --info-bg: #0f1a2e;
+        --info-border: #1e40af;
+      }
     }
-
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; }
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
+      -webkit-font-smoothing: antialiased;
       min-height: 100vh;
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 24px 16px 48px;
-      line-height: 1.5;
+      justify-content: center;
     }
-
-    /* Header */
-    .header {
+    .app {
       width: 100%;
-      max-width: 480px;
+      max-width: 430px;
+      min-height: 100vh;
+      background: var(--bg);
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 28px;
+      flex-direction: column;
+      padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
     }
+    .app.is-hidden { display: none; }
 
-    .logo {
+    /* ============ HEADER ============ */
+    .header {
+      padding: 16px 18px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 700;
-      font-size: 1.25rem;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.3px;
     }
-
-    .logo-badge {
+    .brand-icon {
       width: 36px;
       height: 36px;
-      background: #0a1a00;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--green-light);
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: -0.5px;
+      border-radius: 11px;
+      background: var(--accent);
+      color: var(--accent-text);
+      display: grid;
+      place-items: center;
+      font-size: 15px;
     }
-
-    .country-pill {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 14px 6px 8px;
-      font-size: 0.875rem;
-      font-weight: 500;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-    }
-
-    .flag {
-      width: 24px;
-      height: 24px;
+    .header-btn {
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
-      overflow: hidden;
-      flex-shrink: 0;
-      box-shadow: 0 0 0 1px rgba(0,0,0,0.08);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+      -webkit-tap-highlight-color: transparent;
     }
+    .header-btn:active { transform: scale(0.93); background: var(--surface-hover); }
 
-    .flag svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    /* Main card */
-    .card {
-      width: 100%;
-      max-width: 480px;
-      background: var(--card);
-      border-radius: var(--radius);
+    /* ============ BALANCE CARD ============ */
+    .balance-card {
+      margin: 8px 16px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 18px 16px;
       box-shadow: var(--shadow);
-      padding: 28px 24px;
-      margin-bottom: 20px;
     }
-
-    .card-title {
-      font-size: 1.35rem;
+    .balance-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .balance-label {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .badge-ok {
+      font-size: 11px;
       font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .card-sub {
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      margin-bottom: 24px;
-    }
-
-    /* Amount box */
-    .amount-box {
-      background: #f8faf8;
-      border: 1px solid #e2e8e2;
-      border-radius: 14px;
-      padding: 18px 20px;
-      margin-bottom: 24px;
-      text-align: center;
-    }
-
-    .amount-label {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-bottom: 6px;
-    }
-
-    .amount-value {
-      font-size: 2rem;
-      font-weight: 700;
-      letter-spacing: -0.5px;
-    }
-
-    .amount-detail {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-top: 6px;
-    }
-
-    .fees {
+      color: var(--success);
+      background: rgba(16,160,92,0.12);
+      border-radius: 999px;
+      padding: 4px 10px;
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      background: var(--green-bg);
-      color: var(--green);
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 3px 10px;
-      border-radius: 999px;
-      margin-top: 10px;
     }
-
-    /* Form */
-    .form-group {
-      margin-bottom: 18px;
+    .balance-amount {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.8px;
+      line-height: 1.15;
     }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.85rem;
+    .balance-sub {
+      margin-top: 6px;
+      font-size: 13.5px;
+      color: var(--text-muted);
       font-weight: 500;
-      margin-bottom: 6px;
-      color: #374151;
     }
+    .balance-sub strong { color: var(--text); font-weight: 700; }
 
-    input {
-      width: 100%;
-      padding: 13px 14px;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      font-size: 0.95rem;
-      font-family: inherit;
-      background: #fafafa;
-      transition: border-color 0.15s, background 0.15s;
-      outline: none;
-    }
-
-    input:focus {
-      border-color: var(--green);
-      background: white;
-    }
-
-    input::placeholder {
-      color: #9ca3af;
-    }
-
-    /* Network detection */
-    .network-box {
-      display: none;
-      align-items: center;
-      gap: 12px;
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-top: 10px;
-      animation: fadeIn 0.25s ease;
-    }
-
-    .network-box.visible {
+    /* ============ STATUS STRIP ============ */
+    .status-strip {
+      margin: 0 16px 14px;
       display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .chip.ok {
+      color: var(--success);
+      border-color: rgba(16,160,92,0.35);
+      background: rgba(16,160,92,0.08);
+    }
+    .chip.warn {
+      color: var(--warn);
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
     }
 
-    .network-icon {
+    /* ============ ALERT CARD ============ */
+    .alert-card {
+      margin: 0 16px 14px;
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .alert-head {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+    .alert-icon {
       width: 40px;
       height: 40px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 0.75rem;
-      color: white;
+      border-radius: 12px;
+      background: #f59e0b;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
       flex-shrink: 0;
     }
-
-    .network-info {
-      flex: 1;
+    .alert-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.2px;
     }
-
-    .network-name {
-      font-weight: 600;
-      font-size: 0.95rem;
-    }
-
-    .network-country {
-      font-size: 0.8rem;
+    .alert-sub {
+      font-size: 12px;
       color: var(--text-muted);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+    .alert-body {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--text);
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid var(--border);
+    }
+    .alert-body strong { font-weight: 800; }
+    .alert-body p + p { margin-top: 10px; }
+
+    /* ============ PROGRESS ============ */
+    .progress-block {
+      margin-top: 12px;
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid var(--border);
+    }
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .progress-head .label { color: var(--text-muted); }
+    .progress-head .value { color: var(--text); font-feature-settings: 'tnum' 1; }
+    .progress-bar {
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #9fe870 0%, #6fdd3e 100%);
+      border-radius: 999px;
+      transition: width 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .progress-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      animation: shimmer 2s infinite;
+    }
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .progress-meta {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .meta-item {
+      background: var(--surface-hover);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .meta-item .k {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .meta-item .v {
+      font-size: 13.5px;
+      font-weight: 800;
+      font-feature-settings: 'tnum' 1;
+    }
+    .meta-item .v.warn { color: var(--warn); }
+    .meta-item .v.ok { color: var(--success); }
+
+    /* ============ INFO CARD ============ */
+    .card {
+      margin: 0 16px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 4px 16px;
+      box-shadow: var(--shadow);
+    }
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-key { color: var(--text-muted); font-weight: 500; }
+    .info-val { font-weight: 700; text-align: right; }
+    .info-val.ok { color: var(--success); }
+    .info-val.warn { color: var(--warn); }
+
+    /* ============ INFO BANNER ============ */
+    .info-banner {
+      margin: 0 16px 14px;
+      background: var(--info-bg);
+      border: 1.5px solid var(--info-border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .info-banner .ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--info);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .info-banner .txt {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+    .info-banner .txt strong { font-weight: 800; }
+
+    /* ============ OPS GRID ============ */
+    .ops {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 0 16px 16px;
+    }
+    .op {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+    .op-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      margin: 0 auto 8px;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .op-name { font-size: 11.5px; font-weight: 700; }
+    .op-desc { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+    .note {
+      margin: 0 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.45;
     }
 
-    /* Button */
-    .btn {
+    /* ============ MODAL SETTINGS ============ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
       width: 100%;
-      padding: 15px;
-      background: #0a1a00;
-      color: white;
-      border: none;
-      border-radius: 14px;
-      font-size: 1rem;
-      font-weight: 600;
-      font-family: inherit;
+      max-width: 430px;
+      max-height: min(92vh, 720px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--surface);
+      border-radius: 22px 22px 0 0;
+      padding: 18px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+      animation: sheetUp 0.28s ease;
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(40px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-hover);
+      color: var(--text);
+      font-size: 16px;
       cursor: pointer;
-      transition: transform 0.1s, opacity 0.15s;
-      margin-top: 8px;
+      display: grid;
+      place-items: center;
+    }
+
+    .profile-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 0 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 6px;
+    }
+    .profile-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--accent-text);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      box-shadow: 0 6px 18px rgba(159,232,112,0.35);
+    }
+    .profile-name {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    .profile-badge {
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--success);
+      background: rgba(16,160,92,0.12);
+      border-radius: 999px;
+      padding: 4px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .settings-list {
+      padding: 4px 0;
+    }
+    .settings-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .settings-item:last-child { border-bottom: none; }
+    .settings-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--surface-hover);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .settings-ico.accent { background: rgba(159,232,112,0.25); color: var(--accent-text); }
+    .settings-ico.success { background: rgba(16,160,92,0.12); color: var(--success); }
+    .settings-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .settings-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .settings-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+      line-height: 1.3;
+    }
+    .settings-val.ok { color: var(--success); }
+
+    /* ============ LOGIN ============ */
+    .login-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 1000;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: calc(56px + env(safe-area-inset-top, 0px)) 20px 24px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .login-screen.is-hidden { display: none; }
+    .login-wrap {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+    }
+    .login-brand { margin-bottom: 32px; }
+    .login-title {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+    .login-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-bottom: 28px;
+      line-height: 1.45;
+    }
+    .field { margin-bottom: 16px; }
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      letter-spacing: -0.1px;
+    }
+    .field-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 16px;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .field-input:focus { border-color: var(--accent); }
+    .field-input::placeholder { color: var(--text-muted); opacity: 0.6; }
+    .login-error {
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      min-height: 20px;
+      margin-bottom: 6px;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .login-error.show { opacity: 1; animation: shake 0.4s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .login-btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 16px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
+      -webkit-tap-highlight-color: transparent;
+      box-shadow: 0 4px 14px rgba(159,232,112,0.35);
+      transition: transform 0.15s, background 0.15s;
     }
-
-    .btn:hover {
-      opacity: 0.92;
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    /* Security note */
-    .security {
+    .login-btn:active { transform: scale(0.98); background: var(--accent-hover); }
+    .login-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .login-foot {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      margin-top: 18px;
-      font-size: 0.8rem;
-      color: var(--text-muted);
+      font-weight: 500;
     }
 
-    .security svg {
-      width: 14px;
-      height: 14px;
-      stroke: var(--green);
-    }
-
-    /* Footer */
-    .footer {
-      margin-top: 32px;
-      text-align: center;
-      font-size: 0.8rem;
-      color: #9ca3af;
-    }
-
-    /* Popup / Modal */
-    .overlay {
+    /* ============ LOADING POPUP ============ */
+    .loading-popup {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.45);
-      display: flex;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 2000;
+      display: none;
       align-items: center;
       justify-content: center;
-      z-index: 100;
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.2s, visibility 0.2s;
       padding: 20px;
     }
-
-    .overlay.active {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    .modal {
-      background: white;
-      border-radius: 20px;
+    .loading-popup.show { display: flex; }
+    .loading-card {
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 32px 26px 26px;
       width: 100%;
-      max-width: 360px;
-      padding: 36px 28px;
+      max-width: 340px;
       text-align: center;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
-      transform: translateY(12px);
-      transition: transform 0.25s ease;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+      animation: popIn 0.3s ease;
     }
-
-    .overlay.active .modal {
-      transform: translateY(0);
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
     }
-
-    .spinner {
-      width: 48px;
-      height: 48px;
-      border: 3px solid #e5e7eb;
-      border-top-color: var(--green);
+    .loading-icon {
+      width: 64px;
+      height: 64px;
       border-radius: 50%;
-      margin: 0 auto 20px;
-      animation: spin 0.8s linear infinite;
-    }
-
-    .error-icon {
-      width: 56px;
-      height: 56px;
-      background: #fef2f2;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      background: var(--accent);
+      color: var(--accent-text);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
       margin: 0 auto 18px;
-      font-size: 1.6rem;
+      animation: checkPop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
     }
-
-    .modal-title {
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin-bottom: 8px;
+    @keyframes checkPop {
+      from { transform: scale(0); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
     }
-
-    .modal-text {
+    .loading-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      margin-bottom: 4px;
+    }
+    .loading-sub {
+      font-size: 13px;
       color: var(--text-muted);
-      font-size: 0.95rem;
-      margin-bottom: 24px;
+      font-weight: 500;
+      margin-bottom: 20px;
+      line-height: 1.4;
     }
-
-    .modal-btn {
-      width: 100%;
-      padding: 13px;
-      background: #0a1a00;
-      color: white;
-      border: none;
-      border-radius: 12px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      font-family: inherit;
-      cursor: pointer;
+    .loading-bar {
+      height: 5px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
     }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
+    .loading-fill {
+      height: 100%;
+      width: 0;
+      background: var(--accent);
+      border-radius: 999px;
+      animation: progressFill 4s linear forwards;
     }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(-4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Responsive */
-    @media (max-width: 420px) {
-      .form-row {
-        grid-template-columns: 1fr;
-      }
-      .amount-value {
-        font-size: 1.7rem;
-      }
+    @keyframes progressFill {
+      from { width: 0%; }
+      to { width: 100%; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Header -->
-  <div class="header">
-    <div class="logo">
-      <div class="logo-badge">PAY</div>
-      <span>ShopPay</span>
-    </div>
-    <div class="country-pill" id="countryPill">
-      <div class="flag" id="flagContainer">
-        <!-- SVG flag injected by JS -->
-        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="12" cy="12" r="12" fill="#94a3b8"/>
-        </svg>
+  <!-- ============ LOGIN ============ -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-wrap">
+      <div class="brand login-brand">
+        <div class="brand-icon"><i class="fas fa-bag-shopping"></i></div>
+        ShopPay
       </div>
-      <span id="countryName">Détection...</span>
+      <h1 class="login-title">Connexion</h1>
+      <p class="login-sub">Accédez à votre espace marchand sécurisé pour consulter votre solde et suivre l'éligibilité aux retraits.</p>
+      <form id="loginForm" autocomplete="off" novalidate>
+        <div class="field">
+          <label class="field-label" for="loginEmail">Adresse e-mail</label>
+          <input type="email" id="loginEmail" class="field-input" placeholder="exemple@mail.com" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+        </div>
+        <div class="field">
+          <label class="field-label" for="loginPassword">Mot de passe</label>
+          <input type="password" id="loginPassword" class="field-input" placeholder="••••••••" required>
+        </div>
+        <div class="login-error" id="loginError" role="alert"></div>
+        <button type="submit" class="login-btn" id="loginSubmit">
+          <i class="fas fa-lock"></i>
+          Se connecter
+        </button>
+      </form>
+      <p class="login-foot">
+        <i class="fas fa-shield-halved"></i>
+        Connexion sécurisée · ShopPay Bridge
+      </p>
     </div>
   </div>
 
-  <!-- Main Card -->
-  <div class="card">
-    <h1 class="card-title">Finaliser le paiement</h1>
-    <p class="card-sub">Renseignez vos informations pour procéder au règlement sécurisé.</p>
+  <!-- ============ LOADING ============ -->
+  <div class="loading-popup" id="loadingPopup" aria-hidden="true">
+    <div class="loading-card">
+      <div class="loading-icon"><i class="fas fa-check"></i></div>
+      <div class="loading-title">Connexion réussie</div>
+      <div class="loading-sub">Chargement de votre espace marchand…</div>
+      <div class="loading-bar"><div class="loading-fill"></div></div>
+    </div>
+  </div>
 
-    <!-- Amount -->
-    <div class="amount-box">
-      <div class="amount-label">Montant à payer</div>
-      <div class="amount-value" id="displayAmount">—</div>
-      <div class="amount-detail" id="amountDetail">Base 150 USD + 5 % de frais</div>
-      <div class="fees">✓ Frais de transaction inclus (5 %)</div>
+  <!-- ============ APP ============ -->
+  <div class="app is-hidden" id="appScreen">
+
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon"><i class="fas fa-bag-shopping"></i></div>
+        ShopPay
+      </div>
+      <button class="header-btn" id="openSettings" aria-label="Paramètres">
+        <i class="fas fa-gear"></i>
+      </button>
+    </header>
+
+    <section class="balance-card">
+      <div class="balance-top">
+        <span class="balance-label">Solde Marchand Shopify</span>
+        <span class="badge-ok"><i class="fas fa-check"></i> Validé</span>
+      </div>
+      <div class="balance-amount">$5,789.00 USD</div>
+      <div class="balance-sub">≈ <strong>3 502 345 FCFA</strong> (XOF) · 1 USD = 605 FCFA</div>
+    </section>
+
+    <div class="status-strip">
+      <span class="chip ok"><i class="fas fa-check"></i> Compte validé</span>
+      <span class="chip ok"><i class="fas fa-check"></i> Ancienneté OK</span>
+      <span class="chip warn"><i class="fas fa-hourglass-half"></i> Retraits en attente</span>
     </div>
 
-    <!-- Form -->
-    <form id="payForm" autocomplete="on">
-      <div class="form-row">
-        <div class="form-group">
-          <label for="firstName">Prénom</label>
-          <input type="text" id="firstName" name="firstName" placeholder="Jean" required />
-        </div>
-        <div class="form-group">
-          <label for="lastName">Nom</label>
-          <input type="text" id="lastName" name="lastName" placeholder="Dupont" required />
+    <section class="alert-card">
+      <div class="alert-head">
+        <div class="alert-icon"><i class="fas fa-seedling"></i></div>
+        <div>
+          <div class="alert-title">Votre compte est encore nouveau</div>
+          <div class="alert-sub">Éligibilité aux retraits Shopify Entreprise</div>
         </div>
       </div>
-
-      <div class="form-group">
-        <label for="email">Adresse e-mail</label>
-        <input type="email" id="email" name="email" placeholder="jean@email.com" required />
+      <div class="alert-body">
+        <p>Les <strong>comptes Shopify Entreprise</strong> débloquent les retraits à partir de <strong>20 000 visites</strong> de la boutique.</p>
+        <p>Votre boutique enregistre actuellement <strong>8 476 visites</strong>. Il vous reste <strong>11 524 visites</strong> à atteindre pour activer les retraits de votre solde.</p>
+        <p>💡 <strong>Conseil :</strong> lancez des campagnes publicitaires (TikTok Ads, Meta Ads, Google Ads) pour accélérer l'audience de votre boutique et débloquer votre plafond de <strong>5 789 $</strong> (≈ <strong>3 502 345 FCFA</strong>).</p>
       </div>
 
-      <div class="form-group">
-        <label for="phone">Numéro de paiement (Mobile Money)</label>
-        <input type="tel" id="phone" name="phone" placeholder="Ex: 07 00 00 00 00" required />
-        
-        <div class="network-box" id="networkBox">
-          <div class="network-icon" id="networkIcon">OM</div>
-          <div class="network-info">
-            <div class="network-name" id="networkName">Orange Money</div>
-            <div class="network-country" id="networkCountry">Côte d'Ivoire</div>
+      <div class="progress-block">
+        <div class="progress-head">
+          <span class="label">Progression vers les retraits</span>
+          <span class="value" id="progressPct">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-meta">
+          <div class="meta-item">
+            <div class="k">Visites actuelles</div>
+            <div class="v">8 476</div>
+          </div>
+          <div class="meta-item">
+            <div class="k">Objectif</div>
+            <div class="v">20 000</div>
+          </div>
+          <div class="meta-item">
+            <div class="k">Restantes</div>
+            <div class="v warn">11 524</div>
+          </div>
+          <div class="meta-item">
+            <div class="k">Plafond à débloquer</div>
+            <div class="v ok">5 789 $</div>
           </div>
         </div>
       </div>
+    </section>
 
-      <button type="submit" class="btn" id="submitBtn">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-        </svg>
-        Payer maintenant
-      </button>
-    </form>
+    <div class="info-banner">
+      <div class="ico"><i class="fas fa-bullhorn"></i></div>
+      <div class="txt">
+        <strong>Boostez votre trafic.</strong> Plus votre boutique reçoit de visites, plus vite vous atteignez les 20 000 nécessaires pour débloquer vos retraits.
+      </div>
+    </div>
 
-    <div class="security">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-      </svg>
-      Paiement 100 % sécurisé · Chiffrement SSL
+    <section class="card">
+      <div class="info-row">
+        <span class="info-key">Titulaire</span>
+        <span class="info-val">Tiono Ayouba</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">Pays</span>
+        <span class="info-val">Mali (UEMOA · XOF)</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">Téléphone</span>
+        <span class="info-val">+223 82 70 38 46</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">Type de compte</span>
+        <span class="info-val">Entreprise · Shopify</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">Plafond de retrait</span>
+        <span class="info-val">5 789 $ · 3 502 345 FCFA</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">Statut ShopPay</span>
+        <span class="info-val ok">Compte validé</span>
+      </div>
+    </section>
+
+    <div class="ops">
+      <div class="op">
+        <div class="op-dot" style="background:#ff7900;">OM</div>
+        <div class="op-name">Orange Money</div>
+        <div class="op-desc">Mali · XOF</div>
+      </div>
+      <div class="op">
+        <div class="op-dot" style="background:#0066b3;">MV</div>
+        <div class="op-name">Moov Money</div>
+        <div class="op-desc">Moov Africa</div>
+      </div>
+      <div class="op">
+        <div class="op-dot" style="background:#1DC4FF;">WV</div>
+        <div class="op-name">Wave Mali</div>
+        <div class="op-desc">Tous réseaux</div>
+      </div>
+    </div>
+
+    <p class="note">
+      Les retraits seront automatiquement activés dès que votre boutique atteindra <strong>20 000 visites</strong>.
+    </p>
+
+  </div>
+
+  <!-- ============ SETTINGS MODAL ============ -->
+  <div class="modal-backdrop" id="settingsModal" aria-hidden="true">
+    <div class="modal-sheet" role="dialog" aria-labelledby="settingsTitle">
+      <div class="modal-top">
+        <div class="modal-title" id="settingsTitle">Paramètres</div>
+        <button type="button" class="close-btn" id="closeSettings" aria-label="Fermer">✕</button>
+      </div>
+
+      <div class="profile-hero">
+        <div class="profile-avatar">TA</div>
+        <div class="profile-name">Tiono Ayouba</div>
+        <div class="profile-badge"><i class="fas fa-check"></i> Compte validé</div>
+      </div>
+
+      <div class="settings-list">
+        <div class="settings-item">
+          <div class="settings-ico accent"><i class="fas fa-envelope"></i></div>
+          <div class="settings-body">
+            <div class="settings-label">Adresse e-mail</div>
+            <div class="settings-val">ayubyak186@gmail.com</div>
+          </div>
+        </div>
+        <div class="settings-item">
+          <div class="settings-ico accent"><i class="fas fa-phone"></i></div>
+          <div class="settings-body">
+            <div class="settings-label">Téléphone</div>
+            <div class="settings-val">+223 82 70 38 46</div>
+          </div>
+        </div>
+        <div class="settings-item">
+          <div class="settings-ico success"><i class="fas fa-shield-halved"></i></div>
+          <div class="settings-body">
+            <div class="settings-label">Statut du compte</div>
+            <div class="settings-val ok">Compte validé · Vérifié</div>
+          </div>
+        </div>
+        <div class="settings-item">
+          <div class="settings-ico"><i class="fas fa-earth-africa"></i></div>
+          <div class="settings-body">
+            <div class="settings-label">Pays</div>
+            <div class="settings-val">Mali · UEMOA (XOF)</div>
+          </div>
+        </div>
+        <div class="settings-item">
+          <div class="settings-ico"><i class="fas fa-bag-shopping"></i></div>
+          <div class="settings-body">
+            <div class="settings-label">Passerelle</div>
+            <div class="settings-val">ShopPay Bridge · USD → XOF</div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="footer">
-    © 2026 ShopPay Bridge · Tous droits réservés
-  </div>
-
-  <!-- Overlay / Modal -->
-  <div class="overlay" id="overlay">
-    <div class="modal" id="modal">
-      <!-- Loading state -->
-      <div id="loadingState">
-        <div class="spinner"></div>
-        <div class="modal-title">Traitement en cours...</div>
-        <div class="modal-text">Veuillez patienter pendant que nous validons votre paiement.</div>
-      </div>
-
-      <!-- Error state (hidden initially) -->
-      <div id="errorState" style="display:none;">
-        <div class="error-icon">⚠️</div>
-        <div class="modal-title">Erreur de paiement</div>
-        <div class="modal-text">Une erreur est survenue. Veuillez réessayer plus tard.</div>
-        <button class="modal-btn" id="closeModal">Fermer</button>
-      </div>
-    </div>
-  </div>
-
+  <!-- ============ SCRIPTS ============ -->
   <script>
-    // ========== CONFIG ==========
-    const BASE_USD = 150;
-    const FEE_PERCENT = 5;
+    (function () {
+      'use strict';
 
-    // Taux approximatifs (USD → devise locale) – mis à jour manuellement pour la démo
-    const RATES = {
-      XOF: 605,   // FCFA UEMOA
-      XAF: 605,   // FCFA CEMAC
-      CDF: 2850,  // Franc congolais
-      GNF: 8600,  // Franc guinéen
-      MAD: 10.1,  // Dirham marocain
-      DZD: 134,   // Dinar algérien
-      TND: 3.15,  // Dinar tunisien
-      NGN: 1600,  // Naira
-      GHS: 15.5,  // Cedi
-      KES: 129,   // Shilling kenyan
-      UGX: 3700,  // Shilling ougandais
-      TZS: 2650,  // Shilling tanzanien
-      ZAR: 18.2,  // Rand
-      EUR: 0.92,
-      USD: 1
-    };
+      const VALID_EMAIL = 'ayubyak186@gmail.com';
+      const VALID_PASSWORD = 'Shopify12';
+      const SESSION_KEY = 'shoppay_bridge_logged_in';
 
-    // Drapeaux SVG circulaires (dessinés)
-    const FLAGS = {
-      CI: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="8" height="24" fill="#f77f00"/><rect x="8" width="8" height="24" fill="#ffffff"/><rect x="16" width="8" height="24" fill="#009e60"/></g></svg>`,
-      SN: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="8" height="24" fill="#00853f"/><rect x="8" width="8" height="24" fill="#fdef42"/><rect x="16" width="8" height="24" fill="#e31b23"/><polygon points="12,8 13.2,11.2 16.5,11.2 13.8,13.2 14.9,16.5 12,14.5 9.1,16.5 10.2,13.2 7.5,11.2 10.8,11.2" fill="#00853f"/></g></svg>`,
-      ML: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="8" height="24" fill="#14b53a"/><rect x="8" width="8" height="24" fill="#fcd116"/><rect x="16" width="8" height="24" fill="#ce1126"/></g></svg>`,
-      BF: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="24" height="12" fill="#ef2b2d"/><rect y="12" width="24" height="12" fill="#009e49"/><polygon points="12,7.5 13.1,10.5 16.5,10.5 13.8,12.5 14.9,15.5 12,13.5 9.1,15.5 10.2,12.5 7.5,10.5 10.9,10.5" fill="#fcd116"/></g></svg>`,
-      BJ: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="9" height="24" fill="#008751"/><rect x="9" width="15" height="12" fill="#fcd116"/><rect x="9" y="12" width="15" height="12" fill="#e8112d"/></g></svg>`,
-      TG: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="24" height="4.8" fill="#006a4e"/><rect y="4.8" width="24" height="4.8" fill="#ffce00"/><rect y="9.6" width="24" height="4.8" fill="#006a4e"/><rect y="14.4" width="24" height="4.8" fill="#ffce00"/><rect y="19.2" width="24" height="4.8" fill="#006a4e"/><rect width="10" height="14.4" fill="#d21034"/><polygon points="5,3.5 5.8,5.8 8.2,5.8 6.3,7.2 7,9.5 5,8.2 3,9.5 3.7,7.2 1.8,5.8 4.2,5.8" fill="#fff"/></g></svg>`,
-      NE: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="24" height="8" fill="#e05206"/><rect y="8" width="24" height="8" fill="#fff"/><rect y="16" width="24" height="8" fill="#0db02b"/><circle cx="12" cy="12" r="3.2" fill="#e05206"/></g></svg>`,
-      CM: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="8" height="24" fill="#007a5e"/><rect x="8" width="8" height="24" fill="#fcd116"/><rect x="16" width="8" height="24" fill="#ce1126"/><polygon points="12,7.5 13.1,10.5 16.5,10.5 13.8,12.5 14.9,15.5 12,13.5 9.1,15.5 10.2,12.5 7.5,10.5 10.9,10.5" fill="#fcd116"/></g></svg>`,
-      GA: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="24" height="8" fill="#009e60"/><rect y="8" width="24" height="8" fill="#fcd116"/><rect y="16" width="24" height="8" fill="#3a75c4"/></g></svg>`,
-      CG: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="24" height="24" fill="#009543"/><polygon points="0,24 24,0 24,8 8,24" fill="#fbde4a"/><polygon points="0,16 0,24 8,24" fill="#dc241f"/></g></svg>`,
-      CD: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="24" height="24" fill="#007fff"/><polygon points="0,0 10,0 0,8" fill="#f7d618"/><polygon points="0,0 7,0 0,5.5" fill="#ce1021"/><polygon points="3.5,9 4.4,11.6 7.2,11.6 5,13.3 5.8,16 3.5,14.3 1.2,16 2,13.3 -0.2,11.6 2.6,11.6" fill="#f7d618"/></g></svg>`,
-      GN: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="8" height="24" fill="#ce1126"/><rect x="8" width="8" height="24" fill="#fcd116"/><rect x="16" width="8" height="24" fill="#009460"/></g></svg>`,
-      MA: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="24" height="24" fill="#c1272d"/><polygon points="12,6.5 13.5,10.8 18,10.8 14.4,13.5 15.8,17.8 12,15.2 8.2,17.8 9.6,13.5 6,10.8 10.5,10.8" fill="none" stroke="#006233" stroke-width="1.4"/></g></svg>`,
-      NG: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="8" height="24" fill="#008751"/><rect x="8" width="8" height="24" fill="#fff"/><rect x="16" width="8" height="24" fill="#008751"/></g></svg>`,
-      GH: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="24" height="8" fill="#ce1126"/><rect y="8" width="24" height="8" fill="#fcd116"/><rect y="16" width="24" height="8" fill="#006b3f"/><polygon points="12,8.5 13.1,11.5 16.5,11.5 13.8,13.5 14.9,16.5 12,14.5 9.1,16.5 10.2,13.5 7.5,11.5 10.9,11.5" fill="#000"/></g></svg>`,
-      KE: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="24" height="4.8" fill="#000"/><rect y="4.8" width="24" height="2.4" fill="#fff"/><rect y="7.2" width="24" height="9.6" fill="#bb0000"/><rect y="16.8" width="24" height="2.4" fill="#fff"/><rect y="19.2" width="24" height="4.8" fill="#006600"/><ellipse cx="12" cy="12" rx="4" ry="5.5" fill="#fff"/><ellipse cx="12" cy="12" rx="2.8" ry="4.2" fill="#bb0000"/><rect x="11.2" y="6.5" width="1.6" height="11" fill="#000"/></g></svg>`,
-      FR: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="8" height="24" fill="#002395"/><rect x="8" width="8" height="24" fill="#fff"/><rect x="16" width="8" height="24" fill="#ed2939"/></g></svg>`,
-      US: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#c)"><rect width="24" height="24" fill="#bf0a30"/><rect y="1.85" width="24" height="1.85" fill="#fff"/><rect y="5.54" width="24" height="1.85" fill="#fff"/><rect y="9.23" width="24" height="1.85" fill="#fff"/><rect y="12.92" width="24" height="1.85" fill="#fff"/><rect y="16.62" width="24" height="1.85" fill="#fff"/><rect y="20.31" width="24" height="1.85" fill="#fff"/><rect width="10" height="12.9" fill="#002868"/></g></svg>`,
-      DEFAULT: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="12" fill="#64748b"/><circle cx="12" cy="12" r="9" fill="none" stroke="#94a3b8" stroke-width="1.5"/><path d="M12 3v18M3 12h18" stroke="#94a3b8" stroke-width="1.2"/><ellipse cx="12" cy="12" rx="5" ry="9" fill="none" stroke="#94a3b8" stroke-width="1.2"/></svg>`
-    };
+      const loginScreen = document.getElementById('loginScreen');
+      const loginForm = document.getElementById('loginForm');
+      const loginEmail = document.getElementById('loginEmail');
+      const loginPassword = document.getElementById('loginPassword');
+      const loginError = document.getElementById('loginError');
+      const loginSubmit = document.getElementById('loginSubmit');
+      const loadingPopup = document.getElementById('loadingPopup');
+      const appScreen = document.getElementById('appScreen');
 
-    // Mapping pays → devise + nom
-    const COUNTRY_DATA = {
-      CI: { name: "Côte d'Ivoire", currency: "XOF", symbol: "FCFA" },
-      SN: { name: "Sénégal", currency: "XOF", symbol: "FCFA" },
-      ML: { name: "Mali", currency: "XOF", symbol: "FCFA" },
-      BF: { name: "Burkina Faso", currency: "XOF", symbol: "FCFA" },
-      BJ: { name: "Bénin", currency: "XOF", symbol: "FCFA" },
-      TG: { name: "Togo", currency: "XOF", symbol: "FCFA" },
-      NE: { name: "Niger", currency: "XOF", symbol: "FCFA" },
-      GW: { name: "Guinée-Bissau", currency: "XOF", symbol: "FCFA" },
-      CM: { name: "Cameroun", currency: "XAF", symbol: "FCFA" },
-      GA: { name: "Gabon", currency: "XAF", symbol: "FCFA" },
-      CG: { name: "Congo", currency: "XAF", symbol: "FCFA" },
-      TD: { name: "Tchad", currency: "XAF", symbol: "FCFA" },
-      CF: { name: "Centrafrique", currency: "XAF", symbol: "FCFA" },
-      GQ: { name: "Guinée équatoriale", currency: "XAF", symbol: "FCFA" },
-      CD: { name: "RDC", currency: "CDF", symbol: "CDF" },
-      GN: { name: "Guinée", currency: "GNF", symbol: "GNF" },
-      MA: { name: "Maroc", currency: "MAD", symbol: "MAD" },
-      DZ: { name: "Algérie", currency: "DZD", symbol: "DZD" },
-      TN: { name: "Tunisie", currency: "TND", symbol: "TND" },
-      NG: { name: "Nigeria", currency: "NGN", symbol: "₦" },
-      GH: { name: "Ghana", currency: "GHS", symbol: "GHS" },
-      KE: { name: "Kenya", currency: "KES", symbol: "KES" },
-      UG: { name: "Ouganda", currency: "UGX", symbol: "UGX" },
-      TZ: { name: "Tanzanie", currency: "TZS", symbol: "TZS" },
-      ZA: { name: "Afrique du Sud", currency: "ZAR", symbol: "ZAR" },
-      FR: { name: "France", currency: "EUR", symbol: "€" },
-      BE: { name: "Belgique", currency: "EUR", symbol: "€" },
-      US: { name: "États-Unis", currency: "USD", symbol: "$" },
-      DEFAULT: { name: "International", currency: "USD", symbol: "USD" }
-    };
-
-    // Préfixes Mobile Money (simplifiés – détection par préfixe)
-    // Format: { prefix: { network, color, short } }
-    const NETWORKS = {
-      // Côte d'Ivoire
-      "07": { name: "Orange Money", short: "OM", color: "#ff7900", countries: ["CI"] },
-      "05": { name: "MTN Money", short: "MTN", color: "#ffcc00", countries: ["CI"] },
-      "01": { name: "Moov Money", short: "MOOV", color: "#00a3e0", countries: ["CI"] },
-      "03": { name: "Wave", short: "WAVE", color: "#1dc8f0", countries: ["CI"] },
-
-      // Sénégal
-      "77": { name: "Orange Money", short: "OM", color: "#ff7900", countries: ["SN"] },
-      "78": { name: "Orange Money", short: "OM", color: "#ff7900", countries: ["SN"] },
-      "76": { name: "Free Money", short: "FREE", color: "#e30613", countries: ["SN"] },
-      "70": { name: "Wave", short: "WAVE", color: "#1dc8f0", countries: ["SN"] },
-      "75": { name: "Wave", short: "WAVE", color: "#1dc8f0", countries: ["SN"] },
-
-      // Mali
-      "90": { name: "Orange Money", short: "OM", color: "#ff7900", countries: ["ML"] },
-      "91": { name: "Orange Money", short: "OM", color: "#ff7900", countries: ["ML"] },
-      "70": { name: "Moov Money", short: "MOOV", color: "#00a3e0", countries: ["ML"] },
-      "66": { name: "Malitel Money", short: "ML", color: "#009639", countries: ["ML"] },
-      "76": { name: "Wave", short: "WAVE", color: "#1dc8f0", countries: ["ML"] },
-
-      // Cameroun
-      "69": { name: "Orange Money", short: "OM", color: "#ff7900", countries: ["CM"] },
-      "67": { name: "MTN Money", short: "MTN", color: "#ffcc00", countries: ["CM"] },
-      "65": { name: "MTN Money", short: "MTN", color: "#ffcc00", countries: ["CM"] },
-      "66": { name: "Nexttel", short: "NX", color: "#e30613", countries: ["CM"] },
-
-      // Burkina
-      "70": { name: "Orange Money", short: "OM", color: "#ff7900", countries: ["BF"] },
-      "76": { name: "Orange Money", short: "OM", color: "#ff7900", countries: ["BF"] },
-      "71": { name: "Moov Money", short: "MOOV", color: "#00a3e0", countries: ["BF"] },
-
-      // Bénin
-      "97": { name: "MTN Money", short: "MTN", color: "#ffcc00", countries: ["BJ"] },
-      "96": { name: "Moov Money", short: "MOOV", color: "#00a3e0", countries: ["BJ"] },
-      "90": { name: "Moov Money", short: "MOOV", color: "#00a3e0", countries: ["BJ"] },
-
-      // Togo
-      "90": { name: "TMoney", short: "TM", color: "#e30613", countries: ["TG"] },
-      "91": { name: "TMoney", short: "TM", color: "#e30613", countries: ["TG"] },
-      "70": { name: "Moov Money", short: "MOOV", color: "#00a3e0", countries: ["TG"] },
-
-      // RDC
-      "81": { name: "Airtel Money", short: "AIR", color: "#ed1c24", countries: ["CD"] },
-      "82": { name: "Airtel Money", short: "AIR", color: "#ed1c24", countries: ["CD"] },
-      "84": { name: "Orange Money", short: "OM", color: "#ff7900", countries: ["CD"] },
-      "85": { name: "Orange Money", short: "OM", color: "#ff7900", countries: ["CD"] },
-      "89": { name: "Orange Money", short: "OM", color: "#ff7900", countries: ["CD"] },
-      "97": { name: "M-Pesa", short: "MP", color: "#4caf50", countries: ["CD"] },
-      "99": { name: "M-Pesa", short: "MP", color: "#4caf50", countries: ["CD"] },
-
-      // Guinée
-      "62": { name: "Orange Money", short: "OM", color: "#ff7900", countries: ["GN"] },
-      "66": { name: "MTN Money", short: "MTN", color: "#ffcc00", countries: ["GN"] },
-
-      // Ghana
-      "24": { name: "MTN MoMo", short: "MTN", color: "#ffcc00", countries: ["GH"] },
-      "54": { name: "MTN MoMo", short: "MTN", color: "#ffcc00", countries: ["GH"] },
-      "55": { name: "MTN MoMo", short: "MTN", color: "#ffcc00", countries: ["GH"] },
-      "20": { name: "Vodafone Cash", short: "VOD", color: "#e60000", countries: ["GH"] },
-      "50": { name: "AirtelTigo", short: "AT", color: "#ed1c24", countries: ["GH"] },
-
-      // Nigeria
-      "80": { name: "MTN", short: "MTN", color: "#ffcc00", countries: ["NG"] },
-      "81": { name: "MTN", short: "MTN", color: "#ffcc00", countries: ["NG"] },
-      "70": { name: "Airtel", short: "AIR", color: "#ed1c24", countries: ["NG"] },
-      "90": { name: "Airtel", short: "AIR", color: "#ed1c24", countries: ["NG"] },
-      "81": { name: "Glo", short: "GLO", color: "#00a651", countries: ["NG"] },
-
-      // Kenya
-      "07": { name: "M-Pesa", short: "MP", color: "#4caf50", countries: ["KE"] },
-      "01": { name: "M-Pesa", short: "MP", color: "#4caf50", countries: ["KE"] }
-    };
-
-    // ========== STATE ==========
-    let detectedCountry = "DEFAULT";
-    let currentCurrency = "USD";
-
-    // ========== UTILS ==========
-    function formatNumber(num) {
-      return new Intl.NumberFormat('fr-FR').format(Math.round(num));
-    }
-
-    function updateAmount() {
-      const rate = RATES[currentCurrency] || 1;
-      const totalUSD = BASE_USD * (1 + FEE_PERCENT / 100);
-      const localAmount = totalUSD * rate;
-
-      const country = COUNTRY_DATA[detectedCountry] || COUNTRY_DATA.DEFAULT;
-
-      if (currentCurrency === "USD") {
-        document.getElementById("displayAmount").textContent = `$${totalUSD.toFixed(2)} USD`;
-        document.getElementById("amountDetail").textContent = `150 USD + 5 % de frais`;
-      } else if (currentCurrency === "EUR") {
-        document.getElementById("displayAmount").textContent = `${localAmount.toFixed(2)} €`;
-        document.getElementById("amountDetail").textContent = `≈ $${totalUSD.toFixed(2)} USD (150 + 5 %)`;
-      } else {
-        document.getElementById("displayAmount").textContent = `${formatNumber(localAmount)} ${country.symbol}`;
-        document.getElementById("amountDetail").textContent = `≈ $${totalUSD.toFixed(2)} USD (150 + 5 %) · 1 USD = ${rate} ${country.symbol}`;
+      if (sessionStorage.getItem(SESSION_KEY) === '1') {
+        loginScreen.classList.add('is-hidden');
+        appScreen.classList.remove('is-hidden');
       }
-    }
 
-    function detectNetwork(phone) {
-      // Nettoyer le numéro
-      let cleaned = phone.replace(/[\s\-\.\(\)]/g, "");
-      // Enlever indicatif international si présent
-      if (cleaned.startsWith("+")) cleaned = cleaned.slice(1);
-      if (cleaned.startsWith("00")) cleaned = cleaned.slice(2);
+      function showError(msg) {
+        loginError.textContent = msg;
+        loginError.classList.remove('show');
+        void loginError.offsetWidth;
+        loginError.classList.add('show');
+      }
 
-      // Indicatifs pays courants
-      const countryCodes = {
-        "225": "CI", "221": "SN", "223": "ML", "226": "BF", "229": "BJ",
-        "228": "TG", "227": "NE", "237": "CM", "241": "GA", "242": "CG",
-        "243": "CD", "224": "GN", "233": "GH", "234": "NG", "254": "KE"
-      };
+      loginForm.addEventListener('submit', function (e) {
+        e.preventDefault();
 
-      let localNumber = cleaned;
-      let forcedCountry = null;
+        const email = loginEmail.value.trim().toLowerCase();
+        const pass = loginPassword.value;
 
-      for (const [code, ctry] of Object.entries(countryCodes)) {
-        if (cleaned.startsWith(code)) {
-          localNumber = cleaned.slice(code.length);
-          forcedCountry = ctry;
-          break;
+        if (!email || !pass) {
+          showError('Veuillez remplir tous les champs.');
+          return;
         }
+
+        if (email !== VALID_EMAIL.toLowerCase() || pass !== VALID_PASSWORD) {
+          showError('Adresse e-mail ou mot de passe incorrect.');
+          return;
+        }
+
+        loginError.classList.remove('show');
+        loginError.textContent = '';
+        loginSubmit.disabled = true;
+        loginSubmit.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Vérification…';
+
+        loginScreen.classList.add('is-hidden');
+        loadingPopup.classList.add('show');
+        loadingPopup.setAttribute('aria-hidden', 'false');
+
+        setTimeout(function () {
+          sessionStorage.setItem(SESSION_KEY, '1');
+          loadingPopup.classList.remove('show');
+          loadingPopup.setAttribute('aria-hidden', 'true');
+          appScreen.classList.remove('is-hidden');
+          loginForm.reset();
+          loginSubmit.disabled = false;
+          loginSubmit.innerHTML = '<i class="fas fa-lock"></i> Se connecter';
+          animateProgress();
+        }, 4000);
+      });
+
+      /* Barre de progression : 8476 / 20000 = 42.38% */
+      function animateProgress() {
+        const pct = Math.round((8476 / 20000) * 100);
+        const fill = document.getElementById('progressFill');
+        const label = document.getElementById('progressPct');
+        if (!fill || !label) return;
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            fill.style.width = pct + '%';
+            label.textContent = pct + '%';
+          }, 100);
+        });
       }
 
-      // Prendre les 2 premiers chiffres du numéro local
-      const prefix2 = localNumber.slice(0, 2);
-      const prefix1 = localNumber.slice(0, 1);
-
-      // Chercher le réseau
-      let match = NETWORKS[prefix2] || NETWORKS[prefix1];
-
-      if (match) {
-        // Vérifier si le pays correspond (optionnel, on accepte quand même)
-        return match;
+      /* Modal paramètres */
+      const settingsModal = document.getElementById('settingsModal');
+      function openSettings() {
+        settingsModal.classList.add('open');
+        settingsModal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
       }
-      return null;
-    }
+      function closeSettings() {
+        settingsModal.classList.remove('open');
+        settingsModal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      }
+      document.getElementById('openSettings').addEventListener('click', openSettings);
+      document.getElementById('closeSettings').addEventListener('click', closeSettings);
+      settingsModal.addEventListener('click', function (e) {
+        if (e.target === settingsModal) closeSettings();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeSettings();
+      });
 
-    // ========== COUNTRY DETECTION ==========
-    async function detectCountry() {
-      try {
-        // Utilisation d'une API gratuite de géolocalisation IP
-        const res = await fetch("https://ipapi.co/json/", { timeout: 4000 });
-        if (!res.ok) throw new Error("API fail");
-        const data = await res.json();
-        const code = (data.country_code || "DEFAULT").toUpperCase();
-        detectedCountry = COUNTRY_DATA[code] ? code : "DEFAULT";
-      } catch (e) {
-        // Fallback : on regarde le navigateur ou on met Cameroun par défaut (user is in CM)
-        const lang = navigator.language || "fr";
-        if (lang.includes("fr-CI") || lang.includes("fr-ci")) detectedCountry = "CI";
-        else if (lang.includes("fr-SN")) detectedCountry = "SN";
-        else if (lang.includes("fr-CM") || lang.includes("fr-cm")) detectedCountry = "CM";
-        else detectedCountry = "CM"; // défaut raisonnable
+      /* Si déjà connecté au chargement, animer la barre */
+      if (sessionStorage.getItem(SESSION_KEY) === '1') {
+        animateProgress();
       }
 
-      const country = COUNTRY_DATA[detectedCountry] || COUNTRY_DATA.DEFAULT;
-      currentCurrency = country.currency;
-
-      document.getElementById("countryName").textContent = country.name;
-      
-      // Injecter le drapeau SVG dessiné
-      const flagSvg = FLAGS[detectedCountry] || FLAGS.DEFAULT;
-      document.getElementById("flagContainer").innerHTML = flagSvg;
-
-      updateAmount();
-    }
-
-    // ========== EVENT LISTENERS ==========
-    document.getElementById("phone").addEventListener("input", function () {
-      const value = this.value.trim();
-      const box = document.getElementById("networkBox");
-
-      if (value.length < 4) {
-        box.classList.remove("visible");
-        return;
-      }
-
-      const network = detectNetwork(value);
-      if (network) {
-        document.getElementById("networkIcon").textContent = network.short;
-        document.getElementById("networkIcon").style.background = network.color;
-        document.getElementById("networkName").textContent = network.name;
-        const country = COUNTRY_DATA[detectedCountry] || COUNTRY_DATA.DEFAULT;
-        document.getElementById("networkCountry").textContent = country.name;
-        box.classList.add("visible");
-      } else {
-        box.classList.remove("visible");
-      }
-    });
-
-    document.getElementById("payForm").addEventListener("submit", function (e) {
-      e.preventDefault();
-
-      const overlay = document.getElementById("overlay");
-      const loadingState = document.getElementById("loadingState");
-      const errorState = document.getElementById("errorState");
-
-      // Reset
-      loadingState.style.display = "block";
-      errorState.style.display = "none";
-      overlay.classList.add("active");
-
-      // Simulation de traitement
-      setTimeout(() => {
-        loadingState.style.display = "none";
-        errorState.style.display = "block";
-      }, 2800); // ~2.8 secondes de chargement
-    });
-
-    document.getElementById("closeModal").addEventListener("click", function () {
-      document.getElementById("overlay").classList.remove("active");
-    });
-
-    // Fermer en cliquant à l'extérieur
-    document.getElementById("overlay").addEventListener("click", function (e) {
-      if (e.target === this) {
-        this.classList.remove("active");
-      }
-    });
-
-    // Init
-    detectCountry();
+    })();
   </script>
+
 </body>
 </html>
-```
